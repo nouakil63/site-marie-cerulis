@@ -1,0 +1,12 @@
+{
+  "name": "marie-cerulis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Maquette HTML pour Marie Cerulis, naturopathe",
+  "scripts": {
+    "dev": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "build": "node scripts/build.mjs",
+    "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
+    "check": "node --check app.js && node --check scripts/build.mjs"
+  }
+}

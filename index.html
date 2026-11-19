@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f0">
+  <meta name="description" content="L’univers de Marie Cerulis, naturopathe. Une invitation à prendre soin de soi et à retrouver son équilibre.">
+  <title>Marie Cerulis — Votre nature, votre équilibre</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/corben-400.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-400.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="flower" viewBox="0 0 100 100"><path d="M50 25C26-13 3 19 26 40C-17 37-3 75 29 69C15 107 55 110 57 76C86 106 110 73 78 57C119 42 91 10 69 34C77-7 37-7 50 25Z" fill="currentColor"/><circle cx="51" cy="51" r="10" fill="var(--flower-center, #f8f8f0)"/></symbol>
+      <symbol id="leaf" viewBox="0 0 48 48"><path d="M39 7C39 7 13 3 9 21C5 39 27 43 35 30C40 22 39 7 39 7Z" fill="currentColor"/><path d="M8 43C13 29 24 18 31 14" fill="none" stroke="var(--leaf-vein, #f8f8f0)" stroke-width="2.5" stroke-linecap="round"/></symbol>
+      <symbol id="sun" viewBox="0 0 80 80"><circle cx="40" cy="40" r="15" fill="currentColor"/><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M40 6v10M40 64v10M6 40h10M64 40h10M16 16l8 8M56 56l8 8M16 64l8-8M56 24l8-8"/></g></symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Marie Cerulis, accueil">
+      <svg class="brand-flower" aria-hidden="true"><use href="#flower"/></svg>
+      <span>marie cerulis<span class="brand-subtitle">Naturopathe</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Navigation principale">
+      <a href="#approche">Mon approche</a>
+      <a href="#accompagnements">Les accompagnements</a>
+      <a href="#marie">À propos</a>
+    </nav>
+    <a class="button button-small header-contact" href="#contact">Faisons connaissance</a>
+    <button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Navigation mobile" hidden>
+      <a href="#approche">Mon approche</a>
+      <a href="#accompagnements">Les accompagnements</a>
+      <a href="#marie">À propos de Marie</a>
+      <a href="#contact">Faisons connaissance</a>
+    </nav>
+  </header>
+
+  <main id="contenu">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="hero-label"><span class="little-leaf"><svg aria-hidden="true"><use href="#leaf"/></svg></span> Le bien-être commence avec vous</div>
+        <h1 id="hero-title"><span>Votre nature.</span><span>Votre équilibre.</span></h1>
+        <p class="hero-description">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Une parenthèse pour vous, tout simplement.</p>
+        <div class="hero-action"><a class="button" href="#accompagnements">Découvrir les accompagnements</a><span class="hero-note">À votre rythme,<br>naturellement.</span></div>
+        <a class="scroll-cue" href="#approche"><span class="scroll-cue-dot"></span> Prenez le temps de découvrir</a>
+      </div>
+      <div class="hero-visual">
+        <div class="portrait-backdrop"></div>
+        <figure class="portrait-frame"><img src="assets/marie-cerulis.jpg" alt="Marie Cerulis, dans une pièce lumineuse, vêtue d’une chemise blanche" width="975" height="1300" fetchpriority="high"></figure>
+        <div class="hero-sticker"><svg aria-hidden="true"><use href="#flower"/></svg><span>Un retour<br>à l’essentiel.</span></div>
+        <div class="portrait-caption"><span>Marie Cerulis</span><span>Votre naturopathe</span></div>
+        <svg class="hero-daisy" aria-hidden="true"><use href="#flower"/></svg>
+      </div>
+    </section>
+
+    <div class="values-ribbon" aria-hidden="true"><div class="values-track"><span>Respirer</span><svg><use href="#flower"/></svg><span>S’écouter</span><svg><use href="#flower"/></svg><span>Se retrouver</span><svg><use href="#flower"/></svg><span>Respirer</span><svg><use href="#flower"/></svg><span>S’écouter</span><svg><use href="#flower"/></svg></div></div>
+
+    <section class="approach section-wrap" id="approche" aria-labelledby="approach-title">
+      <div class="approach-top"><span class="section-label">Une autre façon de prendre soin de soi</span><h2 id="approach-title">Moins de « il faut ».<br>Plus de vous.</h2><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p></div>
+      <div class="approach-composition">
+        <figure class="forest-frame"><img src="assets/forest.jpg" alt="Rayons de soleil traversant une forêt verdoyante" width="1600" height="1067" loading="lazy"><figcaption>Se reconnecter à ce qui compte.</figcaption></figure>
+        <div class="approach-note"><svg class="note-sun" aria-hidden="true"><use href="#sun"/></svg><h3>Le vivant,<br>comme fil<br>conducteur.</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse.</p><a class="text-link" href="#accompagnements">Explorer mon approche<span class="link-dot" aria-hidden="true"></span></a></div>
+        <span class="composition-word" aria-hidden="true">naturellement</span>
+      </div>
+    </section>
+
+    <section class="services" id="accompagnements" aria-labelledby="services-title">
+      <div class="services-inner section-wrap">
+        <div class="services-intro"><span class="section-label">Les accompagnements</span><h2 id="services-title">Il n’y a pas de<br>petit mieux-être.</h2><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. À chaque envie d’équilibre, son chemin.</p></div>
+        <div class="service-tabs" role="tablist" aria-label="Choisir un accompagnement"><button id="tab-equilibre" role="tab" aria-selected="true" aria-controls="panel-equilibre" tabindex="0">Retrouver son équilibre</button><button id="tab-energie" role="tab" aria-selected="false" aria-controls="panel-energie" tabindex="-1">Cultiver son énergie</button><button id="tab-serenite" role="tab" aria-selected="false" aria-controls="panel-serenite" tabindex="-1">Faire place à la sérénité</button></div>
+        <div class="service-panel" id="panel-equilibre" role="tabpanel" aria-labelledby="tab-equilibre" tabindex="0"><div class="service-art art-balance" aria-hidden="true"><div class="balance-disc disc-one"></div><div class="balance-disc disc-two"></div><div class="balance-disc disc-three"></div><svg class="art-flower"><use href="#flower"/></svg><span>Tout est une<br>question d’équilibre.</span></div><div class="service-copy"><span class="section-label">Un accompagnement qui vous ressemble</span><h3>Revenir à soi.<br>Tout commence là.</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</p><ul class="service-tags"><li>Écoute</li><li>Alimentation</li><li>Hygiène de vie</li></ul><button class="button button-light" data-contact="Retrouver son équilibre">Parlons de vos besoins</button></div></div>
+        <div class="service-panel" id="panel-energie" role="tabpanel" aria-labelledby="tab-energie" tabindex="0" hidden><div class="service-art art-energy" aria-hidden="true"><svg class="energy-sun"><use href="#sun"/></svg><span>Faire fleurir<br>son quotidien.</span></div><div class="service-copy"><span class="section-label">Retrouver votre élan</span><h3>Un nouvel élan.<br>À votre rythme.</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.</p><ul class="service-tags"><li>Vitalité</li><li>Mouvement</li><li>Rythme de vie</li></ul><button class="button button-light" data-contact="Cultiver son énergie">Parlons de vos besoins</button></div></div>
+        <div class="service-panel" id="panel-serenite" role="tabpanel" aria-labelledby="tab-serenite" tabindex="0" hidden><div class="service-art art-calm" aria-hidden="true"><div class="calm-circle"></div><svg class="calm-leaf"><use href="#leaf"/></svg><span>S’offrir<br>un peu d’espace.</span></div><div class="service-copy"><span class="section-label">S’accorder une parenthèse</span><h3>Du calme.<br>Et de la place pour soi.</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p><ul class="service-tags"><li>Respiration</li><li>Détente</li><li>Sommeil</li></ul><button class="button button-light" data-contact="Faire place à la sérénité">Parlons de vos besoins</button></div></div>
+      </div>
+    </section>
+
+    <section class="about section-wrap" id="marie" aria-labelledby="about-title"><div class="about-photo"><img src="assets/marie-cerulis.jpg" alt="Portrait de Marie Cerulis" width="975" height="1300" loading="lazy"><div class="about-signature">Enchantée, Marie.</div></div><div class="about-copy"><span class="section-label">La personne derrière l’accompagnement</span><h2 id="about-title">De l’humain.<br>Avant tout.</h2><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.</p><a class="button" href="#contact">Faisons connaissance</a><svg class="about-flower" aria-hidden="true"><use href="#flower"/></svg></div></section>
+
+    <section class="breathing" aria-labelledby="breathing-title"><div class="breathing-copy"><span class="section-label">Ici, on peut aussi ne rien faire.</span><h2 id="breathing-title">Et si l’on prenait<br>une respiration ?</h2><p>Un tout petit moment, juste pour vous.<br>Laissez-vous guider, à votre rythme.</p><button class="button button-light" id="breathing-toggle" aria-pressed="false">Je prends une pause</button><p class="breathing-hint">Une inspiration, une expiration. Sans forcer.</p></div><div class="breathing-visual" aria-hidden="true"><div class="breathing-orbit orbit-outer"></div><div class="breathing-orbit orbit-inner"></div><div class="breathing-core"><svg><use href="#flower"/></svg><span id="breathing-word">Soufflez.</span></div></div><p class="sr-only" role="status" id="breathing-status"></p></section>
+
+    <section class="faq section-wrap" aria-labelledby="faq-title"><div class="faq-heading"><span class="section-label">Tout simplement</span><h2 id="faq-title">Vous vous<br>demandez…</h2><svg aria-hidden="true"><use href="#sun"/></svg></div><div class="faq-list"><details><summary>La naturopathie, c’est quoi au juste ?<span class="faq-icon" aria-hidden="true"></span></summary><div><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.</p></div></details><details><summary>Comment se déroule une séance ?<span class="faq-icon" aria-hidden="true"></span></summary><div><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p></div></details><details><summary>Est-ce un accompagnement pour moi ?<span class="faq-icon" aria-hidden="true"></span></summary><div><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p></div></details><details><summary>Comment prendre rendez-vous ?<span class="faq-icon" aria-hidden="true"></span></summary><div><p>Le module de réservation sera disponible prochainement. En attendant, découvrez les accompagnements présentés dans cette maquette.</p><a class="text-link" href="#accompagnements">Voir les accompagnements<span class="link-dot" aria-hidden="true"></span></a></div></details></div></section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title"><svg class="contact-flower" aria-hidden="true"><use href="#flower"/></svg><span class="section-label">Le premier pas, tout en douceur</span><h2 id="contact-title">Et si on parlait<br>de vous ?</h2><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Chaque rencontre est un nouveau départ.</p><button class="button" data-contact="Premier échange">Faisons connaissance</button><span class="contact-caption">Avec Marie Cerulis, naturopathe.</span></section>
+  </main>
+
+  <footer class="site-footer"><a class="brand footer-brand" href="#"><svg class="brand-flower" aria-hidden="true"><use href="#flower"/></svg><span>marie cerulis<span class="brand-subtitle">Naturopathe</span></span></a><span class="footer-note">Un peu plus près de votre nature.</span><div class="footer-links"><button class="motion-toggle" id="motion-toggle" aria-pressed="false"><span class="motion-icon" aria-hidden="true">Ⅱ</span><span id="motion-label">Mettre les animations en pause</span></button><span>© <span id="year">2026</span> Marie Cerulis · Maquette</span></div></footer>
+
+  <dialog id="contact-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Fermer la fenêtre">×</button><svg class="dialog-flower" aria-hidden="true"><use href="#flower"/></svg><span class="section-label">Une rencontre, bientôt.</span><h2 id="dialog-title">Faisons<br>connaissance.</h2><p id="contact-interest"></p><p>La prise de rendez-vous n’est pas encore ouverte. Cette maquette vous permet de découvrir l’univers et les accompagnements de Marie.</p><button class="button dialog-return">Continuer la découverte</button></dialog>
+</body>
+</html>
