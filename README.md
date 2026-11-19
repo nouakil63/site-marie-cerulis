@@ -2,6 +2,13 @@
 
 Maquette responsive en HTML, CSS et JavaScript natifs. Aucun framework, paquet npm ou service tiers nécessaire pour afficher le site. Le fichier `index.html` peut être ouvert directement dans un navigateur.
 
+Deux directions artistiques sont disponibles dans le même site, avec un sélecteur fixe en bas de page :
+
+- **Nature douce** (`index.html`) : olive, sauge et abricot, Corben, portrait organique et compositions douces.
+- **Élan naturel** (`version-2.html`) : lavande, prune et jaune beurre, Syne, grandes lettres graphiques, portrait façon tirage photo et composition éditoriale.
+
+Chaque version a sa propre page et son URL. Le choix de réduction des animations est partagé entre les deux versions.
+
 ## Aperçu local
 
 Avec Python 3 et Node.js installés :
@@ -35,6 +42,8 @@ Les paragraphes sont volontairement en lorem ipsum. Les réservations ne sont pa
 - `index.html` : structure, contenus et SVG.
 - `styles.css` : mise en page, responsive, typographie et animations.
 - `app.js` : interactions accessibles, gestion du mouvement et respiration.
+- `version-2.html`, `version-2.css`, `version-2.js` : seconde direction artistique.
+- `version-switcher.css` : sélecteur commun aux deux maquettes.
 - `assets/` : portrait, forêt, favicon et polices locales.
 - `scripts/build.mjs` : copie déterministe des fichiers vers `dist/`.
 
@@ -44,4 +53,5 @@ Les paragraphes sont volontairement en lorem ipsum. Les réservations ne sont pa
 - Forêt : photographie Unsplash, https://images.unsplash.com/photo-1441974231531-c6227db76b6e ; utilisation selon la licence Unsplash, https://unsplash.com/license.
 - Corben, Vernon Adams : https://fonts.google.com/specimen/Corben, licence SIL Open Font License.
 - Manrope, Mikhail Sharanda : https://fonts.google.com/specimen/Manrope, licence SIL Open Font License.
+- Syne, Bonjour Monde et Lucas Descroix : https://fonts.google.com/specimen/Syne, licence SIL Open Font License.
 - Les licences des polices sont incluses dans `assets/fonts/`.

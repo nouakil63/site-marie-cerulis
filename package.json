@@ -7,6 +7,6 @@
     "dev": "python3 -m http.server 4173 --bind 127.0.0.1",
     "build": "node scripts/build.mjs",
     "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist",
-    "check": "node --check app.js && node --check scripts/build.mjs"
+    "check": "node --check app.js && node --check version-2.js && node --check scripts/build.mjs"
   }
 }
