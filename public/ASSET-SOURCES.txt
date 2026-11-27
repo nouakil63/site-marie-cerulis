@@ -1,0 +1,24 @@
+Asset provenance — Marie Cerulis
+
+ocean.jpg: https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2400&q=88
+whale.jpg: https://images.unsplash.com/photo-1568430462989-44163eb1752f?auto=format&fit=crop&w=1600&q=85
+Unsplash License: https://unsplash.com/license
+No photographer identity asserted because not independently verified.
+
+marie.jpg: restored from the supplied Git repository HEAD:assets/marie-cerulis.jpg. It is the existing user-provided identity image.
+
+Cormorant Garamond 400/500/600 and DM Sans 400/500/600: downloaded through Google Fonts API, hosted locally. SIL Open Font License included as Cormorant-Garamond-OFL.txt and DM-Sans-OFL.txt.
+
+librenconscience.html and reference-style.css are research snapshots only. Do not copy or ship the coach site's code, prose, or protected fonts.
+
+2026-11-27 — Homepage refresh
+
+ocean-waves.mp4 and ocean-waves-poster.jpg: derived from Mixkit “Turquoise ocean background with foaming waves”, item 2091.
+Source page: https://mixkit.co/free-stock-video/turquoise-ocean-background-with-foaming-waves-2091/
+Original file: https://assets.mixkit.co/videos/2091/2091-720.mp4
+License: Mixkit Stock Video Free License, commercial and personal use allowed on the source page, verified 2026-11-27.
+https://mixkit.co/license/#videoFree
+Adaptation: short silent H.264 background loop, compression; poster extracted from the clip.
+
+marie-portrait.png: image_gen edit of the existing user-provided marie.jpg. Transparent cutout, subtle editorial lighting, identity and pose preserved. Original retained.
+Homepage biography and consultation descriptions supplied by the user; typography, paragraphs and minor spelling corrections only.
