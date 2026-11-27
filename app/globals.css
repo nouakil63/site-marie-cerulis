@@ -804,13 +804,19 @@ small {
   height: 410px;
   position: relative;
   overflow: hidden;
+  /* Clip the viewport-fixed image to this section as the content scrolls. */
+  clip-path: inset(0);
   background: var(--ink);
 }
 .ocean-break > img {
-  height: 100%;
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh;
   object-fit: cover;
   object-position: center 42%;
   filter: brightness(0.62);
+  pointer-events: none;
 }
 .ocean-break > div {
   position: absolute;
@@ -2864,6 +2870,10 @@ label small {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ocean-break > img {
+    position: absolute;
+    height: 100%;
+  }
   html {
     scroll-behavior: auto;
   }
