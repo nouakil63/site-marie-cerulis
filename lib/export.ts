@@ -7,7 +7,7 @@ export function csvCell(value: unknown) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 export function bookingsCsv(bookings: Booking[]) {
-  const rows: unknown[][] = [["Référence", "Date (Paris)", "Heure (Paris)", "Durée", "Consultation", "Prénom", "Nom", "E-mail", "Téléphone", "Adresse", "Code postal", "Ville", "Pays", "Motif", "Montant EUR", "Statut", "Paiement"]];
-  for (const b of bookings) rows.push([b.id, formatDate(b.start), formatTime(b.start), durationText((b.end - b.start) / 60000), SERVICES.find((s) => s.id === b.service)?.name, b.customer.firstName, b.customer.lastName, b.customer.email, b.customer.phone, b.customer.address, b.customer.postalCode, b.customer.city, b.customer.country, b.customer.reason, (b.amount / 100).toFixed(2).replace(".", ","), b.status, b.payment]);
+  const rows: unknown[][] = [["Référence", "Date (Paris)", "Heure (Paris)", "Durée", "Consultation", "Prénom", "Nom", "Âge", "E-mail", "Téléphone", "Adresse", "Code postal", "Ville", "Pays", "Motif", "Montant EUR", "Statut", "Paiement"]];
+  for (const b of bookings) rows.push([b.id, formatDate(b.start), formatTime(b.start), durationText((b.end - b.start) / 60000), SERVICES.find((s) => s.id === b.service)?.name, b.customer.firstName, b.customer.lastName, b.customer.age ?? "", b.customer.email, b.customer.phone, b.customer.address, b.customer.postalCode, b.customer.city, b.customer.country, b.customer.reason, (b.amount / 100).toFixed(2).replace(".", ","), b.status, b.payment]);
   return "\uFEFF" + rows.map((row) => row.map(csvCell).join(";")).join("\r\n");
 }

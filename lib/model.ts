@@ -6,7 +6,7 @@ export const SERVICES = [
     subtitle: "Faire connaissance, prendre le temps",
     price: 95,
     duration: 120,
-    durationLabel: "2 h",
+    durationLabel: "1 h 30 à 2 h",
     description:
       "Un temps d’échange pour explorer votre quotidien, vos habitudes et vos attentes, puis dessiner ensemble un accompagnement qui vous ressemble.",
   },
@@ -16,7 +16,7 @@ export const SERVICES = [
     subtitle: "Avancer à votre rythme",
     price: 65,
     duration: 120,
-    durationLabel: "2 h",
+    durationLabel: "1 h 15",
     description:
       "Un rendez-vous pour faire le point sur ce qui a évolué, ajuster les pistes explorées et trouver votre propre équilibre au quotidien.",
   },
@@ -46,7 +46,7 @@ export function getServices(settings: Pick<Settings, "services">, content?: Site
   return SERVICES.map((service) => {
     const options = settings.services?.[service.id] ?? DEFAULT_SERVICES[service.id];
     const copy = content?.[`service-${service.id}`]?.values;
-    return { ...service, ...(copy ? { name: copy.name, subtitle: copy.subtitle, description: copy.description } : {}), ...options, durationLabel: options.duration === service.duration ? service.durationLabel : durationText(options.duration) };
+    return { ...service, ...(copy ? { name: copy.name, subtitle: copy.subtitle, description: copy.description } : {}), ...options, durationLabel: copy?.durationLabel || service.durationLabel };
   });
 }
 export type Service = ReturnType<typeof getServices>[number];
@@ -60,6 +60,14 @@ export type Settings = {
   weekly: Record<string, Window[]>;
   exceptions: Record<string, Window[]>;
 };
+export const DEFAULT_DAY_WINDOWS: Window[] = [
+  { start: "09:30", end: "11:30" },
+  { start: "11:30", end: "13:30" },
+  { start: "14:30", end: "16:30" },
+  { start: "16:30", end: "18:30" },
+];
+// Public start times are fixed two-hour blocks, independent of the displayed duration.
+export const SLOT_INTERVAL_MINUTES = 120;
 export const DEFAULT_SETTINGS: Settings = {
   email: "",
   bookingEnabled: false,
@@ -67,10 +75,10 @@ export const DEFAULT_SETTINGS: Settings = {
   leadHours: 1,
   horizonDays: 180,
   weekly: {
-    "1": [{ start: "09:30", end: "18:00" }],
-    "2": [{ start: "09:30", end: "18:00" }],
-    "4": [{ start: "09:30", end: "18:00" }],
-    "5": [{ start: "09:30", end: "18:00" }],
+    "1": structuredClone(DEFAULT_DAY_WINDOWS),
+    "2": structuredClone(DEFAULT_DAY_WINDOWS),
+    "4": structuredClone(DEFAULT_DAY_WINDOWS),
+    "5": structuredClone(DEFAULT_DAY_WINDOWS),
   },
   exceptions: {},
 };
@@ -98,6 +106,7 @@ export type Customer = {
   firstName: string;
   lastName: string;
   email: string;
+  age?: number;
   phone: string;
   address: string;
   postalCode: string;
@@ -187,7 +196,7 @@ export function getSlots(
     for (
       let start = parisTime(date, w.start);
       start + duration * 60_000 <= end;
-      start += 15 * 60_000
+      start += SLOT_INTERVAL_MINUTES * 60_000
     ) {
       if (start < now + (settings.leadHours ?? 1) * 60 * 60_000) continue;
       if (
@@ -197,4 +206,10 @@ export function getSlots(
     }
   }
   return [...slots].sort((a, b) => a - b);
+}
+
+export function consultationMode(service: ServiceId) {
+  return service === "energetique"
+    ? { video: false, label: "Soin à distance", detail: "Marie vous appelle avant de commencer le soin, puis après pour vous prévenir qu’il est terminé." }
+    : { video: true, label: "En visio", detail: "Votre consultation se déroule en visioconférence. Le lien de connexion est envoyé avec votre confirmation." };
 }

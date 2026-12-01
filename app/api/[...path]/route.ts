@@ -109,6 +109,7 @@ async function handle(request: Request) {
         config.mode === "TEST" &&
         config.payment &&
         config.email &&
+        (url.searchParams.get("service") === "energetique" || config.meeting) &&
         (await adminAllowed());
       const previewMode = await previewBookingAllowed();
       return json({
@@ -228,6 +229,7 @@ async function handle(request: Request) {
       if (data.action === "customer") {
         if (!data.customer || !["confirmed", "manual"].includes(booking.status))
           throw new HttpError(400, "La fiche ne peut pas être modifiée pour ce rendez-vous.");
+        if (booking.service === "energetique" && !data.customer.phone) throw new HttpError(400, "Le téléphone est nécessaire pour le soin énergétique.");
         const result = await db.prepare("UPDATE bookings SET customer=?,client_sent=0,admin_sent=0,revision=revision+1 WHERE id=? AND revision=?")
           .bind(JSON.stringify(data.customer), id, data.revision).run();
         if (result.meta.changes !== 1) throw new HttpError(409, "Le rendez-vous vient de changer. Rechargez le calendrier.");

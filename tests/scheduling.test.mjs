@@ -21,11 +21,11 @@ test("winter and summer keep Paris wall time", () => {
     "2026-07-20T07:30:00.000Z",
   );
 });
-test("first consultation finishes by 18:00", () => {
+test("four fixed slots preserve the lunch break and finish at 18:30", () => {
   const slots = getSlots("2026-11-23", 120, DEFAULT_SETTINGS, [], now);
   assert.equal(formatTime(slots[0]), "09:30");
-  assert.equal(formatTime(slots.at(-1)), "16:00");
-  assert.equal(slots.length, 27);
+  assert.equal(formatTime(slots.at(-1)), "16:30");
+  assert.deepEqual(slots.map(s=>formatTime(s)), ["09:30", "11:30", "14:30", "16:30"]);
 });
 test("follow-up blocks all overlapping starts", () => {
   const a = parisTime("2026-11-23", "10:00"),
@@ -38,8 +38,8 @@ test("follow-up blocks all overlapping starts", () => {
     );
   assert(!slots.includes(parisTime("2026-11-23", "09:30")));
   assert(!slots.includes(a));
-  assert(slots.includes(parisTime("2026-11-23", "12:00")));
-  assert.equal(formatTime(slots.at(-1)), "16:00");
+  assert(slots.includes(parisTime("2026-11-23", "14:30")));
+  assert.equal(formatTime(slots.at(-1)), "16:30");
 });
 test("closed Wednesday supports exceptional split windows", () => {
   assert.equal(getSlots("2026-11-25", 75, DEFAULT_SETTINGS, [], now).length, 0);
@@ -73,7 +73,7 @@ test("one-hour lead time is enforced", () => {
 test("custom booking lead time excludes starts before the chosen delay", () => {
   const current = parisTime("2026-11-23", "09:00");
   const slots = getSlots("2026-11-23", 75, { ...DEFAULT_SETTINGS, leadHours: 3 }, [], current);
-  assert.equal(formatTime(slots[0]), "12:00");
+  assert.equal(formatTime(slots[0]), "14:30");
   assert(!slots.includes(parisTime("2026-11-23", "11:45")));
 });
 test("locks cover appointment without blocking the next start", () => {
@@ -117,8 +117,8 @@ test("Systempay signature detects amount tampering and wrong keys", async () => 
 test("all consultations reserve two hours by default", () => {
   for (const service of getServices(DEFAULT_SETTINGS)) {
     assert.equal(service.duration, 120);
-    assert.equal(service.durationLabel, "2 h");
+    assert.equal(service.durationLabel, service.id === "premiere" ? "1 h 30 à 2 h" : service.id === "naturopathie" ? "1 h 15" : "2 h");
     const slots = getSlots("2026-11-23", service.duration, DEFAULT_SETTINGS, [], now);
-    assert.equal(formatTime(slots.at(-1)), "16:00");
+    assert.equal(formatTime(slots.at(-1)), "16:30");
   }
 });

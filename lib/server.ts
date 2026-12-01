@@ -73,12 +73,15 @@ export function integrations(settings: Settings) {
   const email = Boolean(
     secrets.RESEND_API_KEY && secrets.EMAIL_FROM && settings.email,
   );
+  const meeting = Boolean(secrets.GOOGLE_CLIENT_ID && secrets.GOOGLE_CLIENT_SECRET && secrets.GOOGLE_REFRESH_TOKEN);
+  const videoReady = meeting || !["premiere", "naturopathie"].some((id) => settings.services[id as keyof typeof settings.services]?.enabled);
   const live =
+    videoReady &&
     payment &&
     email &&
     secrets.BRED_MODE === "PRODUCTION" &&
     secrets.PUBLIC_CALLBACK_READY === "true";
-  return { payment, email, live, mode: secrets.BRED_MODE || "TEST" };
+  return { payment, email, meeting, live, mode: secrets.BRED_MODE || "TEST" };
 }
 const time = z
   .string()
@@ -118,8 +121,9 @@ export const settingsSchema = z.object({
 export const customerSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().min(1).max(80),
+  age: z.number().int().min(0).max(120),
   email: z.string().trim().email().max(254),
-  phone: z.string().trim().min(8).max(35).regex(/^\+?[0-9 ()+.-]+$/).refine((value) => value.replace(/\D/g, "").length >= 8 && value.replace(/\D/g, "").length <= 15, "Indiquez un numéro de téléphone valide avec son indicatif."),
+  phone: z.union([z.literal(""), z.string().trim().min(8).max(35).regex(/^\+?[0-9 ()+.-]+$/).refine((value) => value.replace(/\D/g, "").length >= 8 && value.replace(/\D/g, "").length <= 15, "Indiquez un numéro de téléphone valide avec son indicatif.")]).default(""),
   address: z.string().trim().min(3).max(250),
   postalCode: z.string().trim().min(1).max(20),
   city: z.string().trim().min(1).max(100),
@@ -145,7 +149,7 @@ export const bookingSchema = z.object({
   website: z.string().max(0).optional(),
   expectedAmount: z.number().int().positive().optional(),
   expectedDuration: z.number().int().positive().optional(),
-});
+}).refine((data) => data.service !== "energetique" || Boolean(data.customer.phone), { message: "Le téléphone est nécessaire pour les appels avant et après le soin énergétique.", path: ["customer", "phone"] });
 export function mapBooking(r: Record<string, unknown>): Booking {
   return {
     id: r.id as string,
@@ -272,6 +276,7 @@ export async function createBooking(
     secrets.BRED_MODE === "TEST" &&
     configured.payment &&
     configured.email &&
+    (data.service === "energetique" || configured.meeting) &&
     (await adminAllowed());
   if (!manual && !(settings.bookingEnabled && configured.live) && !testCheckout)
     throw new HttpError(

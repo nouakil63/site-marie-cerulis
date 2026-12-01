@@ -6,11 +6,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Marie Cerulis — Naturopathie & énergétique",
-    template: "%s · Marie Cerulis",
+    default: "Marie Gueuns — Naturopathie & énergétique",
+    template: "%s · Marie Gueuns",
   },
   description:
-    "Un accompagnement en naturopathie et en énergétique, à votre rythme. Appel téléphonique, soin à distance et débriefing pour les francophones du monde entier.",
+    "Un accompagnement en naturopathie et en énergétique, à votre rythme. Consultations en visio et soins énergétiques à distance pour les francophones du monde entier.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

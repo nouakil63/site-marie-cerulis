@@ -7,12 +7,14 @@ import {
   ChevronRight,
   Check,
   Phone,
+  Video,
   Clock,
   ShieldCheck,
   Globe2,
 } from "lucide-react";
 import {
   type Service,
+  consultationMode,
   localDay,
   formatDate,
   formatTime,
@@ -55,6 +57,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
     [submitting, setSubmitting] = useState(false),
     [customer, setCustomer] = useState<Customer | null>(null);
   const service = services.find((s) => s.id === serviceId) ?? services[0];
+  const mode = consultationMode(service.id);
   const slots = monthSlots[date] ?? [];
   const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`;
   useEffect(() => {
@@ -239,7 +242,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                   <span>
                     <strong><Text section={`service-${s.id}`} field="name" /></strong>
                     <small><Text section={`service-${s.id}`} field="subtitle" /></small>
-                    <span>{s.durationLabel} · Appel, soin & débriefing</span>
+                    <span>{s.durationLabel} · {consultationMode(s.id).label}</span>
                   </span>
                   <b>{s.price} €</b>
                 </button>
@@ -253,7 +256,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
         {step === 2 && (
           <section>
             <h2>Trouvons le bon moment.</h2>
-            <p>Un rendez-vous réserve {service.durationLabel} pour l’appel téléphonique, le soin à distance et le débriefing.</p>
+            <p>{mode.detail} Durée de la consultation : {service.durationLabel}.</p>
             <label className="zone-label">
               <Globe2 size={18} />
               Votre fuseau horaire
@@ -386,6 +389,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                 const data = new FormData(e.currentTarget);
                 setCustomer({
                   ...Object.fromEntries(data),
+                  age: Number(data.get("age")),
                   consent: true,
                   timezone,
                 } as Customer);
@@ -425,10 +429,11 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                   defaultValue={customer?.email}
                 />
               </label>
+              <label>Âge (en années)<input name="age" type="number" required min={0} max={120} step={1} inputMode="numeric" defaultValue={customer?.age} /></label>
               <label>
-                Téléphone avec indicatif du pays
-                <input name="phone" type="tel" required minLength={8} maxLength={35} autoComplete="tel" placeholder="Ex. +33 6 12 34 56 78" defaultValue={customer?.phone} />
-                <small>Marie vous appelle à ce numéro au début du rendez-vous.</small>
+                Téléphone avec indicatif du pays {mode.video ? "(facultatif)" : ""}
+                <input name="phone" type="tel" required={!mode.video} minLength={8} maxLength={35} autoComplete="tel" placeholder="Ex. +33 6 12 34 56 78" defaultValue={customer?.phone} />
+                <small>{mode.video ? "Votre rendez-vous se déroule en visio." : "Marie vous appelle à ce numéro avant et après le soin."}</small>
               </label>
               <label>
                 Adresse de facturation
@@ -532,7 +537,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                   {customer.firstName} {customer.lastName}
                 </strong>
                 <br />
-                {customer.email}<br />{customer.phone}
+                {customer.age} ans<br />{customer.email}<br />{customer.phone}
               </p>
               <p>
                 {customer.address}
@@ -546,7 +551,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
               </p>
             </div>
             <p className="muted">
-              {previewMode ? "En version de test, le rendez-vous sera enregistré sans paiement ni e-mail." : "La confirmation est envoyée par e-mail après validation du paiement. Marie vous appelle au numéro indiqué."}
+              {previewMode ? "En version de test, le rendez-vous sera enregistré sans paiement ni e-mail." : `La confirmation est envoyée par e-mail après validation du paiement. ${mode.detail}`}
             </p>
             <div className="actions">
               <button className="button ghost" onClick={() => setStep(3)}>
@@ -579,8 +584,8 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
             {service.durationLabel}
           </p>
           <p>
-            <Phone />
-            Appel téléphonique, soin, puis débriefing
+            {mode.video ? <Video /> : <Phone />}
+            {mode.label}
           </p>
           {selected && (
             <p className="summary-date">

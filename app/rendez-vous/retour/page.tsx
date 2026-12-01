@@ -12,7 +12,7 @@ export default function ReturnPage() {
         <p>
           Votre paiement est vérifié directement auprès de la banque. Si le
           règlement est accepté et le créneau confirmé, vous recevrez un e-mail
-          avec les informations du rendez-vous par téléphone, du soin à distance et du débriefing.
+          avec votre lien de visioconférence ou les informations de votre soin énergétique, selon l’accompagnement choisi.
         </p>
         <p>
           Cette page de retour ne constitue pas une confirmation. Vérifiez votre

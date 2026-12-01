@@ -30,10 +30,10 @@ export const STARTER_POSTS: Post[] = [
     title: "Votre première consultation, simplement",
     category: "L’accompagnement",
     excerpt:
-      "Un lieu calme, votre téléphone et deux heures pour prendre soin de vous.",
+      "Un lieu calme et une connexion internet pour notre première rencontre en visio.",
     image: "marie",
     published: 1,
     updated: Date.UTC(2026, 10, 20),
-    body: "Une première consultation est avant tout une rencontre. Nous prenons le temps de parler de votre quotidien, de vos attentes et de ce qui vous amène.\n\nPrévoyez deux heures dans un endroit calme. Marie vous appelle au numéro indiqué lors de votre réservation. Après l’échange téléphonique, vient le temps du soin à distance, puis un débriefing pour partager vos ressentis.\n\nVous pouvez noter quelques questions avant notre échange, mais rien ne vous oblige à préparer un récit complet. Nous avancerons ensemble, à votre rythme.\n\nL’accompagnement en naturopathie ou en énergétique ne remplace pas un suivi médical. Vos traitements et les recommandations de vos professionnels de santé restent vos références.",
+    body: "Une première consultation est avant tout une rencontre. Nous prenons le temps de parler de votre quotidien, de vos attentes et de ce qui vous amène.\n\nLe premier rendez-vous se déroule en visioconférence et dure environ 1h30 à 2h. Cette anamnèse permet à Marie de mieux vous connaître et de comprendre vos besoins. Vous recevez ensuite une fiche de conseils personnalisés. Prévoyez un endroit calme et utilisez le lien de visio envoyé avec votre confirmation.\n\nVous pouvez noter quelques questions avant notre échange, mais rien ne vous oblige à préparer un récit complet. Nous avancerons ensemble, à votre rythme.\n\nL’accompagnement en naturopathie ou en énergétique ne remplace pas un suivi médical. Vos traitements et les recommandations de vos professionnels de santé restent vos références.",
   },
 ];

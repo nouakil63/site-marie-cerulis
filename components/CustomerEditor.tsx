@@ -1,22 +1,23 @@
 "use client";
-import type { Customer } from "@/lib/model";
+import { consultationMode, type Customer, type ServiceId } from "@/lib/model";
 
-export default function CustomerEditor({ customer, onSave, saving }: {
-  customer: Customer; onSave: (value: Customer) => void; saving: boolean;
+export default function CustomerEditor({ customer, service, onSave, saving }: {
+  customer: Customer; service: ServiceId; onSave: (value: Customer) => void; saving: boolean;
 }) {
   return <details className="customer-editor">
     <summary>Modifier la fiche client</summary>
     <form className="client-form" onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
-      onSave({ ...customer, ...Object.fromEntries(form) } as Customer);
+      onSave({ ...customer, ...Object.fromEntries(form), age: Number(form.get("age")) } as Customer);
     }}>
       <div className="form-two">
         <label>Prénom<input name="firstName" required maxLength={80} defaultValue={customer.firstName} /></label>
         <label>Nom<input name="lastName" required maxLength={80} defaultValue={customer.lastName} /></label>
       </div>
+      <label>Âge (en années)<input name="age" type="number" required min={0} max={120} step={1} defaultValue={customer.age} /></label>
       <label>E-mail<input name="email" type="email" required maxLength={254} defaultValue={customer.email} /></label>
-      <label>Téléphone avec indicatif<input name="phone" type="tel" required minLength={8} maxLength={35} autoComplete="tel" defaultValue={customer.phone || ""} /></label>
+      <label>Téléphone avec indicatif {consultationMode(service).video ? "(facultatif)" : ""}<input name="phone" type="tel" required={!consultationMode(service).video} minLength={8} maxLength={35} autoComplete="tel" defaultValue={customer.phone || ""} /></label>
       <label>Adresse de facturation<input name="address" required minLength={3} maxLength={250} defaultValue={customer.address} /></label>
       <div className="form-two">
         <label>Code postal<input name="postalCode" required maxLength={20} defaultValue={customer.postalCode} /></label>

@@ -13,6 +13,7 @@ import {
   Check,
   Clock,
   Phone,
+  Video,
   ExternalLink,
   List,
   CalendarRange,
@@ -30,6 +31,10 @@ import {
   parisTime,
   formatTime,
   formatDate,
+  consultationMode,
+  DEFAULT_DAY_WINDOWS,
+  getSlots,
+  type ServiceId,
   type Settings,
   type Booking,
   type Post,
@@ -57,6 +62,7 @@ type Data = {
   integrations: {
     payment: boolean;
     email: boolean;
+    meeting: boolean;
     live: boolean;
     mode: string;
   };
@@ -117,6 +123,7 @@ export default function Admin() {
     [message, setMessage] = useState(""),
     [saving, setSaving] = useState(false),
     [edit, setEdit] = useState<Booking | null>(null),
+    [manualService, setManualService] = useState<ServiceId>("premiere"),
     [newBooking, setNewBooking] = useState<{date: string; time: string} | null>(null),
     [exception, setException] = useState<string | null>(null),
     [post, setPost] = useState<Post | null>(null),
@@ -239,7 +246,7 @@ export default function Admin() {
         <Link className="brand" href="/">
           <Waves />
           <span>
-            Marie Cerulis<small>Votre espace</small>
+            Marie Gueuns<small>Votre espace</small>
           </span>
         </Link>
         <div className="sidebar-nav">
@@ -457,13 +464,13 @@ export default function Admin() {
                                   />
                                 );
                               })}
-                              {Array.from(
-                                { length: (endHour - startHour) * 4 },
-                                (_, i) => {
-                                  const time = `${String(startHour + Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`;
+                              {getSlots(date, 120, { ...settings, leadHours: 0 }, [], 0).map((stamp) => {
+                                  const time = formatTime(stamp);
+                                  const [hour, minute] = time.split(":").map(Number);
                                   return (
                                     <button
                                       className="calendar-cell"
+                                      style={{ position: "absolute", top: (hour * 60 + minute - startHour * 60) * 1.2, height: 144 }}
                                       key={time}
                                       aria-label={`Ajouter un rendez-vous le ${date} à ${time}`}
                                       onClick={() => openBooking(date, time)}
@@ -627,7 +634,7 @@ export default function Admin() {
                                 weekly: {
                                   ...settings.weekly,
                                   [day]: e.target.checked
-                                    ? [{ start: "09:30", end: "18:00" }]
+                                    ? structuredClone(DEFAULT_DAY_WINDOWS)
                                     : [],
                                 },
                               })
@@ -710,7 +717,7 @@ export default function Admin() {
                                     ...settings.weekly,
                                     [day]: [
                                       ...settings.weekly[String(day)],
-                                      { start: "18:00", end: "19:00" },
+                                      { start: "18:30", end: "20:30" },
                                     ],
                                   },
                                 })
@@ -895,11 +902,12 @@ export default function Admin() {
                         data.integrations.email,
                         "À connecter lorsque votre adresse professionnelle et votre domaine seront prêts.",
                       ],
+                      [Video, "Visioconférence Google Meet", data.integrations.meeting, "Première consultation et suivi naturopathique. Le lien est inclus dans la confirmation."],
                       [
                         Phone,
-                        "Rendez-vous par téléphone",
+                        "Soins énergétiques à distance",
                         true,
-                        "Appel téléphonique, soin à distance puis débriefing. Le numéro du client figure sur sa fiche.",
+                        "Marie appelle avant de commencer le soin, puis après pour prévenir qu’il est terminé.",
                       ],
                     ].map(([Icon, title, ready, description]) => {
                       const I = Icon as typeof Mail;
@@ -962,7 +970,7 @@ export default function Admin() {
           title="Personnaliser une journée"
           close={() => setException(null)}
         >
-          <ExceptionForm date={exception} initialWindows={settings.exceptions[exception] ?? settings.weekly[String(new Date(exception + "T12:00Z").getUTCDay())] ?? [{start: "09:30", end: "18:00"}]} saving={saving} error={error} onSave={async (date, windows) => {
+          <ExceptionForm date={exception} settings={settings} saving={saving} error={error} onSave={async (date, windows) => {
             if (await saveSettings({...settings, exceptions: {...settings.exceptions, [date]: windows}})) setException(null);
           }} />
         </Modal>
@@ -991,8 +999,10 @@ export default function Admin() {
               <span className="badge">{paymentLabel[edit.payment]}</span>
             </p>
             <p><strong>Téléphone :</strong> {edit.customer.phone ? <a className="text-link" href={`tel:${edit.customer.phone.replace(/[^+0-9]/g, "")}`}>{edit.customer.phone}</a> : "À renseigner"}</p>
-            <p>Appel téléphonique, soin à distance, puis débriefing.</p>
-            {["confirmed", "manual"].includes(edit.status) && <CustomerEditor customer={edit.customer} saving={saving} onSave={async (customer) => {
+            <p>{consultationMode(edit.service).detail}</p>
+            <p><strong>Âge :</strong> {edit.customer.age === undefined ? "Non renseigné" : `${edit.customer.age} ans`}</p>
+            {consultationMode(edit.service).video && edit.meetingUrl && <p><a className="text-link" href={edit.meetingUrl} target="_blank" rel="noreferrer">Rejoindre la visioconférence</a></p>}
+            {["confirmed", "manual"].includes(edit.status) && <CustomerEditor customer={edit.customer} service={edit.service} saving={saving} onSave={async (customer) => {
               if (await mutate(`/api/admin/booking/${edit.id}`, { action: "customer", customer, revision: edit.revision }, "PATCH")) setEdit(null);
             }} />}
             {edit.deliveryError && (
@@ -1133,6 +1143,7 @@ export default function Admin() {
               const f = new FormData(e.currentTarget);
               const customer = {
                 firstName: String(f.get("firstName")),
+                age: Number(f.get("age")),
                 lastName: String(f.get("lastName")),
                 email: String(f.get("email")),
                 phone: String(f.get("phone")),
@@ -1163,7 +1174,7 @@ export default function Admin() {
             </p>
             <label>
               Consultation
-              <select name="service">
+              <select name="service" value={manualService} onChange={(event) => setManualService(event.target.value as ServiceId)}>
                 {services.filter((s) => s.enabled).map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} · {s.durationLabel}
@@ -1206,7 +1217,8 @@ export default function Admin() {
               E-mail
               <input name="email" type="email" required />
             </label>
-            <label>Téléphone avec indicatif<input name="phone" type="tel" required minLength={8} maxLength={35} placeholder="+33 6 12 34 56 78" /></label>
+            <label>Âge (en années)<input name="age" type="number" required min={0} max={120} step={1} /></label>
+            <label>Téléphone avec indicatif {consultationMode(manualService).video ? "(facultatif)" : ""}<input name="phone" type="tel" required={!consultationMode(manualService).video} minLength={8} maxLength={35} placeholder="+33 6 12 34 56 78" /></label>
             <label>
               Adresse de facturation
               <input name="address" minLength={3} required />

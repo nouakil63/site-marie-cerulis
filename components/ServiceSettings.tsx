@@ -10,7 +10,7 @@ export default function ServiceSettings({ settings, onChange, onSave, saving }: 
   }
   return <section className="admin-panel">
     <h2>Vos consultations et leurs tarifs</h2>
-    <p>Chaque rendez-vous réserve actuellement deux heures : appel téléphonique, soin à distance et débriefing. Les changements s’appliquent aux nouvelles réservations. Chaque rendez-vous déjà enregistré conserve son montant et sa durée.</p>
+    <p>Chaque rendez-vous réserve actuellement deux heures au calendrier. Le suivi naturopathique est affiché à 1 h 15 pour le client. La durée affichée se modifie en cliquant sur l’accompagnement dans l’éditeur du site. Les changements s’appliquent aux nouvelles réservations. Chaque rendez-vous déjà enregistré conserve son montant et sa durée.</p>
     <form onSubmit={(event) => { event.preventDefault(); onSave(); }}>
       <div className="tariff-list">
         {getServices(settings).map((service) => <fieldset key={service.id} className="tariff-row">

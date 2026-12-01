@@ -1,3 +1,4 @@
+import { syncMeeting } from "./meeting";
 import { getSiteContent } from "./content-server";
 import {
   database,
@@ -6,7 +7,7 @@ import {
   getBooking,
   HttpError,
 } from "./server";
-import { getServices, formatDate, formatTime, durationText, type Booking } from "./model";
+import { getServices, consultationMode, formatDate, formatTime, durationText, type Booking } from "./model";
 import { signPayment } from "./payment";
 export async function paymentForm(booking: Booking, origin: string) {
   const fields: Record<string, string> = {
@@ -62,7 +63,7 @@ async function sendEmail(
       to: [to],
       subject,
       text,
-      html: `<div style="font-family:Arial;max-width:600px;color:#153f46;line-height:1.7"><h1 style="font-size:25px">Marie Cerulis</h1>${text
+      html: `<div style="font-family:Arial;max-width:600px;color:#153f46;line-height:1.7"><h1 style="font-size:25px">Marie Gueuns</h1>${text
         .split("\n")
         .map((l) => `<p>${escapeHtml(l)}</p>`)
         .join("")}</div>`,
@@ -80,6 +81,10 @@ export async function deliverBooking(id: string) {
     const service = getServices(settings, await getSiteContent()).find((s) => s.id === booking.service)!;
     const cancelled = booking.status === "cancelled",
       changed = booking.revision > 0;
+    const meeting = await syncMeeting(booking, secrets);
+    if (meeting) await database().prepare("UPDATE bookings SET event_id=?,meeting_url=? WHERE id=? AND revision=?").bind(meeting.id, meeting.url, id, booking.revision).run();
+    const mode = consultationMode(booking.service);
+    const details = mode.video ? `Votre consultation se déroule en visio. Lien de connexion : ${meeting?.url || booking.meetingUrl || ""}` : `${mode.detail} Numéro à appeler : ${booking.customer.phone}.`;
     const subject = cancelled
       ? "Annulation de votre rendez-vous"
       : changed
@@ -88,18 +93,18 @@ export async function deliverBooking(id: string) {
     const lines = [
       `Bonjour ${booking.customer.firstName},`,
       cancelled
-        ? "Votre rendez-vous avec Marie Cerulis a été annulé."
-        : `${service.name} avec Marie Cerulis`,
+        ? "Votre rendez-vous avec Marie Gueuns a été annulé."
+        : `${service.name} avec Marie Gueuns`,
       `${formatDate(booking.start, booking.customer.timezone)} à ${formatTime(booking.start, booking.customer.timezone)} (${booking.customer.timezone}).`,
       cancelled
         ? booking.payment === "refund_due"
           ? "Marie vous contactera au sujet du remboursement."
           : ""
-        : `Durée : ${durationText((booking.end - booking.start) / 60000)}.\nVotre rendez-vous commence par un appel téléphonique au ${booking.customer.phone}, suivi du soin à distance puis du débriefing. Prévoyez un endroit calme pendant toute la séance.`,
+        : `Durée de la consultation : ${service.durationLabel}.\n${details} Prévoyez un endroit calme pendant la séance.`,
       `Montant de la consultation : ${(booking.amount / 100).toLocaleString("fr-FR")} €.`,
       booking.payment === "paid" ? "Paiement reçu." : booking.status === "manual" ? "Règlement à convenir avec Marie." : "",
       `Pour toute question : ${settings.email}`,
-      "À bientôt,\nMarie Cerulis",
+      "À bientôt,\nMarie Gueuns",
     ];
     if (!booking.clientSent) {
       await sendEmail(
@@ -121,7 +126,7 @@ export async function deliverBooking(id: string) {
           : changed
             ? "Rendez-vous déplacé"
             : "Nouveau rendez-vous",
-        `${booking.customer.firstName} ${booking.customer.lastName}\n${booking.customer.email}\nTéléphone : ${booking.customer.phone}\n${service.name} — ${durationText((booking.end - booking.start) / 60000)}\n${formatDate(booking.start)} à ${formatTime(booking.start)} (Paris).\nMontant : ${(booking.amount / 100).toLocaleString("fr-FR")} € — ${booking.payment === "paid" ? "Payé" : "Voir le statut dans votre espace"}\nAdresse de facturation : ${booking.customer.address}, ${booking.customer.postalCode} ${booking.customer.city}, ${booking.customer.country}\nMotif : ${booking.customer.reason}\nDéroulé : appel téléphonique, soin à distance, débriefing.\nRetrouvez ce rendez-vous dans votre espace d’administration.`,
+        `${booking.customer.firstName} ${booking.customer.lastName}\n${booking.customer.email}\nÂge : ${booking.customer.age === undefined ? "Non renseigné" : `${booking.customer.age} ans`}\nTéléphone : ${booking.customer.phone}\n${service.name} — ${durationText((booking.end - booking.start) / 60000)}\n${formatDate(booking.start)} à ${formatTime(booking.start)} (Paris).\nMontant : ${(booking.amount / 100).toLocaleString("fr-FR")} € — ${booking.payment === "paid" ? "Payé" : "Voir le statut dans votre espace"}\nAdresse de facturation : ${booking.customer.address}, ${booking.customer.postalCode} ${booking.customer.city}, ${booking.customer.country}\nMotif : ${booking.customer.reason}\n${cancelled ? "Rendez-vous annulé." : details}\nRetrouvez ce rendez-vous dans votre espace d’administration.`,
         `${id}-${booking.revision}-admin`,
       );
       await database()

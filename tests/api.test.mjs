@@ -1,4 +1,7 @@
 import test from "node:test";
+import { createHash, randomUUID } from "node:crypto";
+const testIp = `integration-${randomUUID()}`;
+const rateKeys = new Set();
 import { getPool } from "../lib/postgres.mjs";
 import assert from "node:assert/strict";
 import { localDay, parisTime } from "../lib/model.ts";
@@ -16,6 +19,7 @@ const cookie = login.headers
   .join("; ");
 const customer = {
   firstName: "Test",
+  age: 42,
   lastName: "Automatique",
   email: "verification@example.com",
   phone: "+33 6 00 00 00 00",
@@ -40,13 +44,16 @@ async function cleanup() {
   if (!oldTestPost) await pool.query("DELETE FROM posts WHERE id='test-local-post'");
   else await pool.query("UPDATE posts SET title=$1,slug=$2,category=$3,excerpt=$4,body=$5,image=$6,published=$7,updated=$8 WHERE id=$9", [oldTestPost.title,oldTestPost.slug,oldTestPost.category,oldTestPost.excerpt,oldTestPost.body,oldTestPost.image,oldTestPost.published,oldTestPost.updated,oldTestPost.id]);
   await pool.query("INSERT INTO settings(id,value) VALUES('general',$1) ON CONFLICT(id) DO UPDATE SET value=excluded.value", [JSON.stringify(baseline.settings)]);
+  await pool.query("DELETE FROM rate_limits WHERE key=ANY($1::text[])", [[...rateKeys]]);
   await pool.end();
 }
 async function api(path, body, method = "POST", auth = true, csrf = true) {
+  rateKeys.add(createHash("sha256").update(testIp + Math.floor(Date.now()/3600000)).digest("hex"));
   const response = await fetch(origin + path, {
     method,
     headers: {
       "Content-Type": "application/json",
+      "x-vercel-forwarded-for": testIp,
       ...(auth ? { Cookie: cookie } : {}),
       ...(csrf ? { Origin: origin } : {}),
     },
@@ -101,7 +108,7 @@ await test("only one simultaneous overlapping reservation succeeds", async () =>
     api("/api/admin/booking", { service: "premiere", start, customer }),
     api("/api/admin/booking", {
       service: "naturopathie",
-      start: start + 15 * 60000,
+      start,
       customer,
     }),
   ]);
@@ -119,7 +126,7 @@ await test("only one simultaneous overlapping reservation succeeds", async () =>
 });
 await test("move updates availability and rejects stale revisions", async () => {
   const b = created[0],
-    target = parisTime(date, "14:00");
+    target = parisTime(date, "14:30");
   const r = await api(
     `/api/admin/booking/${b.id}`,
     { action: "move", start: target, revision: b.revision },
@@ -151,7 +158,7 @@ await test("move updates availability and rejects stale revisions", async () => 
 });
 await test("concurrent moves cannot leave stale locks", async () => {
   const b = created[0],
-    targets = [parisTime(date, "10:00"), parisTime(date, "16:00")];
+    targets = [parisTime(date, "11:30"), parisTime(date, "16:30")];
   const results = await Promise.all(
     targets.map((start) =>
       api(
@@ -246,19 +253,22 @@ await test("tariffs persist, quotes are checked and existing appointments retain
     const closed = await (await api(`/api/availability?date=${date}&service=premiere`, undefined, "GET", false)).json();
     assert.deepEqual(closed.slots, []);
     assert(!closed.services.some(s => s.id === "premiere"));
-    const moved = await api(`/api/admin/booking/${booking.id}`, {action: "move", start: parisTime(date, "14:00"), revision: booking.revision}, "PATCH");
+    const moved = await api(`/api/admin/booking/${booking.id}`, {action: "move", start: parisTime(date, "14:30"), revision: booking.revision}, "PATCH");
     assert.equal(moved.status, 200);
     booking = await moved.json();
     assert.equal(booking.amount, 10550);
     assert.equal(booking.end - booking.start, 90 * 60000);
-    const edited = await api(`/api/admin/booking/${booking.id}`, {action: "customer", customer: {...customer, firstName: "=2+2", city: "Lyon"}, revision: booking.revision}, "PATCH");
+    const edited = await api(`/api/admin/booking/${booking.id}`, {action: "customer", customer: {...customer, firstName: "=2+2", age: 43, city: "Lyon"}, revision: booking.revision}, "PATCH");
     assert.equal(edited.status, 200);
     booking = await edited.json();
     assert.equal(booking.customer.city, "Lyon");
     const csv = await api("/api/admin/export?format=csv", undefined, "GET");
     assert.equal(csv.status, 200);
     assert.match(csv.headers.get("Content-Disposition"), /attachment/);
-    assert((await csv.text()).includes("'=" + "2+2"));
+    const csvText = await csv.text();
+    assert(csvText.includes("'=" + "2+2"));
+    assert(csvText.includes("Âge"));
+    assert(csvText.includes('"43"'));
     const backup = await (await api("/api/admin/export", undefined, "GET")).json();
     assert.equal(backup.bookings.find(b => b.id === booking.id).customer.city, "Lyon");
     assert.equal((await api("/api/admin/export", undefined, "GET", false)).status, 403);
@@ -292,6 +302,29 @@ await test("split exceptional openings and the booking horizon drive the month c
     assert.deepEqual((await (await api(`/api/availability?date=${far}&service=naturopathie`, undefined, "GET", false)).json()).slots, []);
     assert.equal((await api("/api/availability?month=2026-99&service=premiere", undefined, "GET", false)).status, 400);
   } finally { await api("/api/admin/settings", baseline.settings); }
+});
+await test("a single slot or whole day can close and reopen, including a normally closed day", async () => {
+  try {
+    const settings = structuredClone(baseline.settings);
+    settings.exceptions[date] = [{start:"09:30",end:"11:30"},{start:"14:30",end:"16:30"},{start:"16:30",end:"18:30"}];
+    assert.equal((await api("/api/admin/settings",settings)).status,200);
+    let slots = (await (await api(`/api/availability?date=${date}&service=naturopathie`,undefined,"GET",false)).json()).slots;
+    assert(!slots.includes(parisTime(date,"11:30")));
+    assert(slots.includes(parisTime(date,"14:30")));
+    assert.equal((await api("/api/booking",{service:"naturopathie",start:parisTime(date,"10:00"),customer,expectedAmount:6500,expectedDuration:120})).status,409);
+    settings.exceptions[date].push({start:"11:30",end:"13:30"});
+    assert.equal((await api("/api/admin/settings",settings)).status,200);
+    slots = (await (await api(`/api/availability?date=${date}&service=naturopathie`,undefined,"GET",false)).json()).slots;
+    assert(slots.includes(parisTime(date,"11:30")));
+    let closed = localDay(Date.now()+4*86400000);
+    while(new Date(closed+"T12:00Z").getUTCDay()!==3) closed=localDay(Date.parse(closed+"T12:00Z")+86400000);
+    settings.exceptions[closed]=[{start:"09:30",end:"11:30"}];
+    assert.equal((await api("/api/admin/settings",settings)).status,200);
+    assert.deepEqual((await (await api(`/api/availability?date=${closed}&service=naturopathie`,undefined,"GET",false)).json()).slots,[parisTime(closed,"09:30")]);
+    settings.exceptions[closed]=[];
+    await api("/api/admin/settings",settings);
+    assert.deepEqual((await (await api(`/api/availability?date=${closed}&service=naturopathie`,undefined,"GET",false)).json()).slots,[]);
+  } finally { await api("/api/admin/settings",baseline.settings); }
 });
 await test("drafts stay private; publishing updates the blog", async () => {
   const post = {
@@ -360,9 +393,23 @@ await test("preview checkout stores a real test appointment without payment or d
   assert.equal(booking.meetingUrl,null);
   assert.equal((await api(`/api/admin/booking/${booking.id}`,{action:"cancel",revision:booking.revision},"PATCH")).status,200);
 });
-await test("every consultation reserves two hours and a phone number is required", async () => {
+await test("age is validated and video appointments accept no phone number", async () => {
+  const available = await (await api(`/api/availability?date=${date}&service=naturopathie`,undefined,"GET")).json();
+  for (const age of [undefined, -1, 121, 42.5, "42"]) {
+    assert.equal((await api("/api/admin/booking", {service:"naturopathie",start:available.slots[0],customer:{...customer,age},expectedAmount:6500,expectedDuration:120})).status,400);
+  }
+  const response = await api("/api/booking", {service:"naturopathie",start:available.slots[0],customer:{...customer,age:0,phone:""},expectedAmount:6500,expectedDuration:120});
+  assert.equal(response.status,201);
+  const {id} = await response.json();
+  const saved = (await pool.query('SELECT customer FROM bookings WHERE id=$1',[id])).rows[0];
+  assert.equal(JSON.parse(saved.customer).age,0);
+  assert.equal(JSON.parse(saved.customer).phone,"");
+  assert.equal((await api(`/api/admin/booking/${id}`,{action:"cancel",revision:0},"PATCH")).status,200);
+});
+await test("every consultation reserves two hours; only energetic treatments require a phone", async () => {
   const available = await (await api(`/api/availability?date=${date}&service=naturopathie`,undefined,"GET")).json();
   assert(available.services.every(service => service.duration === 120));
+  assert.equal(available.services.find(s=>s.id==="naturopathie").durationLabel,"1 h 15");
   for (const service of available.services) {
     const response = await api("/api/booking", {service:service.id,start:available.slots[0],customer,expectedAmount:service.price*100,expectedDuration:120});
     assert.equal(response.status,201);
@@ -370,14 +417,15 @@ await test("every consultation reserves two hours and a phone number is required
     const rows = await pool.query('SELECT start,"end",customer FROM bookings WHERE id=$1',[id]);
     assert.equal(rows.rows[0].end-rows.rows[0].start,120*60000);
     assert.equal(JSON.parse(rows.rows[0].customer).phone,customer.phone);
+    assert.equal(JSON.parse(rows.rows[0].customer).age,42);
     assert.equal((await pool.query("SELECT 1 FROM slot_locks WHERE booking_id=$1",[id])).rowCount,8);
     const taken = await (await api(`/api/availability?date=${date}&service=${service.id}`,undefined,"GET")).json();
     assert(!taken.slots.includes(available.slots[0]+105*60000));
     assert(taken.slots.includes(available.slots[0]+120*60000));
     await api(`/api/admin/booking/${id}`,{action:"cancel",revision:0},"PATCH");
   }
-  const {phone,...missingPhone} = customer;
-  assert.equal((await api("/api/admin/booking",{service:"premiere",start,customer:missingPhone})).status,400);
+  const missingPhone = {...customer}; delete missingPhone.phone;
+  assert.equal((await api("/api/admin/booking",{service:"energetique",start,customer:missingPhone})).status,400);
   assert.equal((await api("/api/admin/booking",{service:"premiere",start,customer:{...customer,phone:"incorrect"}})).status,400);
 });
 await test("section publishing persists, remains escaped and rejects concurrent or anonymous edits", async () => {

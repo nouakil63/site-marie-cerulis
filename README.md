@@ -1,14 +1,14 @@
-# Marie Cerulis — naturopathie & énergétique
+# Marie Gueuns — naturopathie & énergétique
 
-Site français avec une identité marine, des rendez-vous par téléphone avec soin à distance et débriefing, un parcours de réservation, un calendrier d’administration et un journal éditorial. Réalisé avec Next.js 16 / React 19, Vercel et une base PostgreSQL Neon persistante. Les données métier ne sont pas stockées dans le navigateur.
+Site français avec une identité marine, des consultations en visio et des soins énergétiques à distance avec appels avant et après le soin, un parcours de réservation, un calendrier d’administration et un journal éditorial. Réalisé avec Next.js 16 / React 19, Vercel et une base PostgreSQL Neon persistante. Les données métier ne sont pas stockées dans le navigateur.
 
 ## Fonctionnalités
 
 - Accueil, présentation, accompagnements et tarifs, journal et articles, réservation, informations de confidentialité.
 - Tarifs, durées et activation des trois consultations modifiables dans **Consultations & tarifs** ; synchronisation avec le site et le calendrier. Les rendez-vous existants conservent leur montant et leur durée. Valeurs initiales : première consultation : 95 €, 120 minutes bloquées. Suivis naturopathique et énergétique : 65 €, 120 minutes également.
-- Horaires initiaux : lundi, mardi, jeudi et vendredi, 09:30–18:00, Europe/Paris. Plages hebdomadaires multiples et exceptions par date ; ouverture possible d’un jour habituellement fermé.
+- Horaires initiaux : lundi, mardi, jeudi et vendredi, 09:30–13:30 et 14:30–18:30, Europe/Paris. Plages hebdomadaires multiples et exceptions par date ; ouverture possible d’un jour habituellement fermé.
 - Calendrier par semaine, liste/recherche et filtres de statut, ajout manuel en cliquant dans une case, déplacement par glisser-déposer avec validation ou formulaire, annulation. Les horaires hors 08:00–20:00 étendent automatiquement la grille.
-- Fiche client : identité, e-mail, téléphone avec indicatif, adresse de facturation complète, pays, motif et consentement ; affichage international des heures. Modification de la fiche depuis le rendez-vous et renvoi des confirmations lors des changements.
+- Fiche client : identité, âge, e-mail, téléphone avec indicatif (obligatoire pour le soin énergétique), adresse de facturation complète, pays, motif et consentement ; affichage international des heures. Modification de la fiche depuis le rendez-vous et renvoi des confirmations lors des changements.
 - Verrouillage atomique de tous les quarts d’heure occupés : une seule réservation peut gagner une course concurrente. Durée de réservation provisoire : 20 minutes. Délai minimum et horizon réglables ; valeurs initiales : 1 heure et 180 jours. Le calendrier mensuel public désactive les jours sans disponibilités réelles.
 - Exports privés : CSV des rendez-vous et sauvegarde JSON des rendez-vous, paramètres, articles, sections du site et photographies importées. Le JSON est un export de sauvegarde ; aucune restauration automatique n’est proposée. Les CSV neutralisent les formules issues des champs clients.
 - Blog éditable : brouillons, aperçu, publication, catégories, introduction, paragraphes et photographies. Trois textes de départ proposés sont modifiables depuis l’administration.
@@ -25,7 +25,7 @@ Le site est livré avec les réservations publiques désactivées. L’interface
 5. Le site de test est public. Avant d’accepter de vrais paiements, vérifier que l’URL de notification est joignable sans connexion. Ne mettre `PUBLIC_CALLBACK_READY=true` qu’après cette vérification. Le mode `PRODUCTION` et toutes les connexions sont requis pour ouvrir les réservations dans les réglages.
 6. Ajouter l’adresse du compte de Marie à `ADMIN_EMAILS` et lui accorder l’accès approprié au site. Cette variable est indépendante de son adresse de réception des réservations.
 
-## E-mails et rendez-vous par téléphone
+## E-mails et consultations à distance
 
 La confirmation bancaire signée est la source de vérité. Après paiement accepté : conservation du rendez-vous, e-mail au client et e-mail à Marie avec les horaires, le téléphone et le déroulé de la séance. Les notifications sont idempotentes : clés d’idempotence Resend et indicateurs d’envoi en base. Un problème reste visible dans l’administration avec un bouton **Réessayer les confirmations**. La banque reçoit une erreur temporaire si une confirmation doit être réessayée. Les changements de date et annulations suivent la même chaîne.
 
@@ -49,7 +49,6 @@ Cliquer sur un article en mode édition ouvre son formulaire dans le journal de 
 
 ## Développement
 
-Les touches végétales ponctuent l’accueil (portrait, accompagnements, journal et invitation finale), la photographie « À propos » et les introductions des pages Accompagnements et Journal, sans déplacer le contenu existant. La section **Touches végétales du site** de l’éditeur permet de changer le feuillage ou de le masquer sur toutes les pages. L’image `public/images/botanical-eucalyptus.webp` est un visuel photographique généré pour ce site : branche d’eucalyptus vert sauge, feuillage aéré et fond transparent. Les autres photographies et la vidéo de mer sont conservées.
 
 Node.js 24. Installation : `npm ci`. Copier `.env.example` vers `.env.local`, puis renseigner les variables du projet de test. Ne pas utiliser de données de clients réels.
 
@@ -65,7 +64,7 @@ npm run build
 
 Les migrations PostgreSQL et Better Auth sont appliquées séparément avant déploiement. Les écritures de créneaux utilisent des transactions sérialisables et une clé unique par quart d’heure. Les erreurs de concurrence sont réessayées de manière bornée.
 
-Les tests d’intégration refusent les URL distantes. Ils couvrent les autorisations, les protections d’origine, les réservations concurrentes, les déplacements, les révisions, les annulations, les exceptions, les tarifs, les exports, le blog, les notifications bancaires falsifiées, le téléphone obligatoire, les réservations de deux heures, la publication concurrente, l’échappement des textes et les imports de photos. Les données fictives créées par ces tests sont nettoyées à leur terme.
+Les tests d’intégration refusent les URL distantes. Ils couvrent les autorisations, les protections d’origine, les réservations concurrentes, les déplacements, les révisions, les annulations, les exceptions, les tarifs, les exports, le blog, les notifications bancaires falsifiées, l’âge obligatoire, le téléphone obligatoire pour le soin énergétique, les réservations de deux heures, la publication concurrente, l’échappement des textes et les imports de photos. Les données fictives créées par ces tests sont nettoyées à leur terme.
 
 ## Publication et secrets
 
@@ -80,3 +79,9 @@ La version Cloudflare/Sites existante reste dans son propre checkout, indépenda
 - [Resend : envoi d’e-mails](https://resend.com/docs/api-reference/emails/send-email)
 
 Provenance des photographies et licences de polices : `public/ASSET-SOURCES.txt` et `public/fonts/*OFL.txt`. Les images et les polices sont servies localement. Le site de référence de la coach a servi d’inspiration de composition ; son code, sa typographie sous licence et ses textes n’ont pas été copiés.
+
+La première consultation et le suivi naturopathique créent un lien Google Meet à la confirmation (variables `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_CALENDAR_ID`). Le soin énergétique ne crée pas de visioconférence : Marie appelle avant de commencer puis après pour prévenir de la fin du soin. Ces appels ne sont pas automatisés.
+
+La durée affichée au client est éditable dans la section de chaque accompagnement. Elle est indépendante de la durée bloquée dans le calendrier : le suivi naturopathique affiche 1 h 15 et bloque 120 minutes. Les créneaux existants gardent leur durée enregistrée.
+
+Horaires habituels : lundi, mardi, jeudi et vendredi, 9 h 30–11 h 30, 11 h 30–13 h 30, 14 h 30–16 h 30 et 16 h 30–18 h 30 (Paris). Les journées particulières permettent d’ouvrir/fermer chaque créneau ou toute la journée, y compris un mercredi ou le week-end.

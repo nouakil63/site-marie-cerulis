@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Waves, Phone, Globe2, Leaf } from "lucide-react";
+import { Menu, X, Waves, Video, Globe2, Heart } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Text, useSiteContent } from "@/components/SiteEditor";
 import { contentValue } from "@/lib/site-content";
@@ -26,5 +26,5 @@ export function Footer() {
     <div className="footer-bottom"><span>© {new Date().getFullYear()} <Text section="identity" field="name" /></span><Link href="/confidentialite"><Text section="footer" field="legal" /></Link><Link href="/admin">Espace Marie</Link></div>
   </footer>;
 }
-export function Benefits() { return <div className="benefits" data-cms-section="benefits"><span><Phone /><Text section="benefits" field="first" /></span><span><Globe2 /><Text section="benefits" field="second" /></span><span><Leaf /><Text section="benefits" field="third" /></span></div>; }
+export function Benefits() { return <div className="benefits" data-cms-section="benefits"><span><Video /><Text section="benefits" field="first" /></span><span><Globe2 /><Text section="benefits" field="second" /></span><span><Heart /><Text section="benefits" field="third" /></span></div>; }
 export function Shell({ children }: { children: React.ReactNode }) { return <><Link className="skip-link" href="#contenu">Aller au contenu</Link><Header />{children}<Footer /></>; }
