@@ -15,7 +15,7 @@ export const CONTENT_SECTIONS: Record<string, ContentSection> = {
     image: field("Photographie", "/images/marie-portrait.png", "image"), alt: field("Description de la photographie", "Portrait de Marie Geuns"), name: field("Prénom", ""), caption: field("Légende", "À votre écoute."),
     bio: field("Présentation de Marie", "Je m’appelle Marie Geuns et je suis Naturopathe formée par le CNDFI en France, je suis également formée en soins énergétiques.", "long"),
     button: field("Bouton", "Prendre rendez-vous"), phone: field("Indication sous le bouton", "En visio, où que vous soyez."),
-    frame: { ...field("Forme du cadre", "wave", "choice"), options: [{value:"wave",label:"Cadre doux fondu dans les vagues"},{value:"soft",label:"Rectangle aux angles doux"},{value:"oval",label:"Ovale"},{value:"square",label:"Rectangle droit"}] },
+    frame: { ...field("Forme du cadre", "wave", "choice"), options: [{value:"wave",label:"Rectangle doux aux bords fondus"},{value:"soft",label:"Rectangle aux angles doux"},{value:"oval",label:"Ovale"},{value:"square",label:"Rectangle droit"}] },
   } },
   approach: { label: "Accueil · votre approche", page: "/", fields: {
     lead: field("Introduction", "Nous possédons tous un patrimoine génétique, fruit de notre héritage. Pourtant, nous ne sommes pas uniquement définis par celui-ci.", "long"),
