@@ -1,4 +1,4 @@
-# Marie Gueuns — naturopathie & énergétique
+# Marie Geuns — naturopathie & énergétique
 
 Site français avec une identité marine, des consultations en visio et des soins énergétiques à distance avec appels avant et après le soin, un parcours de réservation, un calendrier d’administration et un journal éditorial. Réalisé avec Next.js 16 / React 19, Vercel et une base PostgreSQL Neon persistante. Les données métier ne sont pas stockées dans le navigateur.
 
@@ -43,7 +43,7 @@ Avec `APP_TEST_MODE=true`, hors environnement Vercel Production, un administrate
 
 Se connecter à **Espace Marie**, puis choisir **Modifier le site**. Cliquer sur la section à modifier (ou la choisir dans la barre d’édition), adapter les textes et importer une photographie. **Voir l’aperçu** montre les changements dans la page sans les publier. **Publier les modifications** les rend visibles à tous ; **Annuler** les abandonne. Les liens de navigation de la barre d’édition donnent accès aux autres pages.
 
-Le portrait propose un rectangle aux angles doux, un ovale ou un rectangle droit. Les photographies JPG/PNG/WebP sont redimensionnées dans le navigateur (1 800 px maximum) et stockées en PostgreSQL, jusqu’à 3 Mo par fichier après préparation. Seuls les administrateurs peuvent importer et publier. Chaque section possède une révision pour refuser une publication concurrente périmée. Le texte est rendu par React sans HTML libre.
+Le portrait propose un cadre doux fondu dans les vagues, un rectangle aux angles doux, un ovale ou un rectangle droit. Les photographies JPG/PNG/WebP sont redimensionnées dans le navigateur (1 800 px maximum) et stockées en PostgreSQL, jusqu’à 3 Mo par fichier après préparation. Seuls les administrateurs peuvent importer et publier. Chaque section possède une révision pour refuser une publication concurrente périmée. Le texte est rendu par React sans HTML libre.
 
 Cliquer sur un article en mode édition ouvre son formulaire dans le journal de l’administration. Les tarifs et durées se modifient dans **Consultations & tarifs**, les horaires dans **Disponibilités**. Le stockage utilise les tables `site_content` et `site_media`, incluses dans l’export JSON privé. La migration 002 passe une seule fois les trois consultations à deux heures sans modifier les rendez-vous déjà enregistrés.
 

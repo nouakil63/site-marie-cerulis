@@ -53,7 +53,7 @@ export async function syncMeeting(booking: Pick<Booking, "id" | "service" | "sta
       headers,
       body: JSON.stringify({
         id,
-        summary: `Consultation avec Marie Gueuns`,
+        summary: `Consultation avec Marie Geuns`,
         ...dates,
         conferenceData: {
           createRequest: {

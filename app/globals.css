@@ -3083,14 +3083,18 @@ label {
   .cms-panel form, .cms-panel > header { padding: 20px; }
 }
 
-/* A feathered portrait edge lets the ocean show through. */
+/* A translucent frame stays visible while the portrait blends into the waves. */
 .welcome-portrait-frame.frame-wave {
-  border: 0;
-  border-radius: 45% 45% 42% 42%;
-  background: transparent;
-  box-shadow: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+  border: 2px solid #e8eee1a3;
+  border-radius: 46% 46% 34% 34%;
+  background: linear-gradient(160deg, #e7eee52e, #c2d7d51f 70%, #acc8c60d);
+  box-shadow: 0 0 22px #dce8df24, inset 0 0 28px #dfebe21a;
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, #000b 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, #000b 100%);
+}
+.welcome-portrait-frame.frame-wave img {
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
 }
 
 .day-slot-options { display: grid; gap: 12px; border: 1px solid #c8d8d1; border-radius: 12px; padding: 18px; }

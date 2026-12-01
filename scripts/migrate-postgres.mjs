@@ -10,7 +10,7 @@ try {
   try {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(30112026)");
-    for (const name of ["002-content-and-phone.sql", "003-video-and-portrait.sql", "004-fixed-slots.sql"]) {
+    for (const name of ["002-content-and-phone.sql", "003-video-and-portrait.sql", "004-fixed-slots.sql", "005-marie-geuns.sql"]) {
     if (!(await client.query("SELECT 1 FROM schema_migrations WHERE name=$1", [name])).rowCount) {
       await client.query(await readFile(new URL(`../migrations/${name}`, import.meta.url), "utf8"));
       await client.query("INSERT INTO schema_migrations(name) VALUES($1)", [name]);

@@ -15,7 +15,6 @@ export default function WelcomeSection() {
           <figure className="welcome-portrait">
             <div className="welcome-portrait-scene">
               <PortraitFrame><ContentImage section="portrait" width={1086} height={1448} fetchPriority="high" /></PortraitFrame>
-
             </div>
             <figcaption><Text section="portrait" field="name" /><small><Text section="portrait" field="caption" /></small></figcaption>
           </figure>

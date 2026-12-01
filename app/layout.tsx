@@ -6,8 +6,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Marie Gueuns — Naturopathie & énergétique",
-    template: "%s · Marie Gueuns",
+    default: "Marie Geuns — Naturopathie & énergétique",
+    template: "%s · Marie Geuns",
   },
   description:
     "Un accompagnement en naturopathie et en énergétique, à votre rythme. Consultations en visio et soins énergétiques à distance pour les francophones du monde entier.",

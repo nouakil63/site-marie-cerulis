@@ -63,7 +63,7 @@ async function sendEmail(
       to: [to],
       subject,
       text,
-      html: `<div style="font-family:Arial;max-width:600px;color:#153f46;line-height:1.7"><h1 style="font-size:25px">Marie Gueuns</h1>${text
+      html: `<div style="font-family:Arial;max-width:600px;color:#153f46;line-height:1.7"><h1 style="font-size:25px">Marie Geuns</h1>${text
         .split("\n")
         .map((l) => `<p>${escapeHtml(l)}</p>`)
         .join("")}</div>`,
@@ -93,8 +93,8 @@ export async function deliverBooking(id: string) {
     const lines = [
       `Bonjour ${booking.customer.firstName},`,
       cancelled
-        ? "Votre rendez-vous avec Marie Gueuns a été annulé."
-        : `${service.name} avec Marie Gueuns`,
+        ? "Votre rendez-vous avec Marie Geuns a été annulé."
+        : `${service.name} avec Marie Geuns`,
       `${formatDate(booking.start, booking.customer.timezone)} à ${formatTime(booking.start, booking.customer.timezone)} (${booking.customer.timezone}).`,
       cancelled
         ? booking.payment === "refund_due"
@@ -104,7 +104,7 @@ export async function deliverBooking(id: string) {
       `Montant de la consultation : ${(booking.amount / 100).toLocaleString("fr-FR")} €.`,
       booking.payment === "paid" ? "Paiement reçu." : booking.status === "manual" ? "Règlement à convenir avec Marie." : "",
       `Pour toute question : ${settings.email}`,
-      "À bientôt,\nMarie Gueuns",
+      "À bientôt,\nMarie Geuns",
     ];
     if (!booking.clientSent) {
       await sendEmail(

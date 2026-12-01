@@ -246,7 +246,7 @@ export default function Admin() {
         <Link className="brand" href="/">
           <Waves />
           <span>
-            Marie Gueuns<small>Votre espace</small>
+            Marie Geuns<small>Votre espace</small>
           </span>
         </Link>
         <div className="sidebar-nav">

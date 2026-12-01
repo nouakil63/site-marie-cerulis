@@ -27,7 +27,7 @@ test('both video services create a deterministic Meet event covering the reserve
     assert(call.url.includes('conferenceDataVersion=1'));
     const event=JSON.parse(call.options.body);
     assert.equal(event.id,booking.id.replaceAll('-',''));
-    assert.equal(event.summary,'Consultation avec Marie Gueuns');
+    assert.equal(event.summary,'Consultation avec Marie Geuns');
     assert.equal(Date.parse(event.end.dateTime)-Date.parse(event.start.dateTime),120*60000);
     assert.equal(event.conferenceData.createRequest.conferenceSolutionKey.type,'hangoutsMeet');
   }
