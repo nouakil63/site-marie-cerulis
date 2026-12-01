@@ -6,7 +6,6 @@ import { getSiteContent } from "@/lib/content-server";
 import { Text, ContentImage } from "@/components/SiteEditor";
 import PostCards from "@/components/PostCards";
 import WelcomeSection from "@/components/WelcomeSection";
-import { Waves, Sparkles } from "lucide-react";
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const [posts, settings, content] = await Promise.all([listPosts(), getSettings(), getSiteContent()]);
@@ -17,9 +16,9 @@ export default async function Home() {
 
       <div className="section-heading" data-cms-section="servicesIntro"><div><span className="overline"><Text section="servicesIntro" field="label" /></span><h2><Text section="servicesIntro" field="title" /></h2></div><p><Text section="servicesIntro" field="body" /></p></div>
       <div className="services-grid">{services.map((s, i) => {
-        const Icon = s.id === "energetique" ? Sparkles : Waves;
         return <article className={`service service-${i}`} key={s.id} data-cms-section={`service-${s.id}`}>
-          <Icon strokeWidth={1.1} /><h3><Text section={`service-${s.id}`} field="name" /></h3><p><Text section={`service-${s.id}`} field="description" /></p>
+          <ContentImage section={`service-${s.id}`} className="service-image" width={900} height={600} loading="lazy" decoding="async" />
+          <h3><Text section={`service-${s.id}`} field="name" /></h3><p><Text section={`service-${s.id}`} field="description" /></p>
           <div className="service-price"><strong>{s.price} €</strong><span>{s.durationLabel} · {consultationMode(s.id).label}</span></div>
           <Link className="button outline" href={`/rendez-vous?consultation=${s.id}`}><Text section="servicesIntro" field="button" /></Link>
         </article>;

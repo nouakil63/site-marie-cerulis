@@ -725,11 +725,17 @@ small {
   display: flex;
   flex-direction: column;
 }
-.service > svg {
-  height: 31px;
-  width: 31px;
-  margin-bottom: 20px;
-  color: #50796e;
+.service-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+.consultation-list .service-image {
+  max-width: 320px;
 }
 .service h3 {
   font-size: 31px;
@@ -2432,9 +2438,6 @@ label small {
   }
   .service h3 {
     font-size: 32px;
-  }
-  .service > svg {
-    margin-bottom: 16px;
   }
   .service > p {
     font-size: 14px;

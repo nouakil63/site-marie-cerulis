@@ -22,3 +22,6 @@ Adaptation: short silent H.264 background loop, compression; poster extracted fr
 
 marie-portrait.png: image_gen edit of the existing user-provided marie.jpg. Transparent cutout, subtle editorial lighting, identity and pose preserved. Original retained.
 Homepage biography and consultation descriptions supplied by the user; typography, paragraphs and minor spelling corrections only.
+
+2026-12-01 — Accompaniment images
+consultation-foret.webp, consultation-infusion.webp and consultation-energie.webp: original images generated with the built-in image_gen tool, inspired by the subjects in the user's reference (sunlit forest, herbal infusion, luminous chakra illustration). No source photograph or screenshot reused. Exported as 900 x 600 WebP files for the site. These illustrations can be replaced through each accompaniment's section editor.

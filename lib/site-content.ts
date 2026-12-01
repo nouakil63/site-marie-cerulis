@@ -53,7 +53,12 @@ const serviceCopy = [
   ["naturopathie", "Suivi naturopathique", "Avancer à votre rythme", "Un rendez-vous pour faire le point sur ce qui a évolué, ajuster les pistes explorées et trouver votre propre équilibre au quotidien."],
   ["energetique", "Suivi énergétique", "S’accorder un espace de présence", "Une parenthèse d’écoute et de présence pour vous reconnecter à vos ressentis, dans le respect de vos besoins et de votre sensibilité."],
 ];
-for (const [id, name, subtitle, description] of serviceCopy) CONTENT_SECTIONS[`service-${id}`] = { label: name, page: "*", fields: { name: field("Nom", name), subtitle: field("Sous-titre", subtitle), description: field("Description", description, "long"), durationLabel: field("Durée affichée au client", id === "premiere" ? "1 h 30 à 2 h" : id === "naturopathie" ? "1 h 15" : "2 h") } };
+const serviceImages: Record<string, { src: string; alt: string }> = {
+  premiere: { src: "/images/consultation-foret.webp", alt: "Une forêt verte traversée par les rayons du soleil" },
+  naturopathie: { src: "/images/consultation-infusion.webp", alt: "Une infusion et un bocal de plantes séchées près d’un mortier en bois" },
+  energetique: { src: "/images/consultation-energie.webp", alt: "Illustration d’une silhouette méditative et de sept centres énergétiques lumineux" },
+};
+for (const [id, name, subtitle, description] of serviceCopy) CONTENT_SECTIONS[`service-${id}`] = { label: name, page: "*", fields: { image: field("Image de l’accompagnement", serviceImages[id].src, "image"), alt: field("Description de l’image", serviceImages[id].alt), name: field("Nom", name), subtitle: field("Sous-titre", subtitle), description: field("Description", description, "long"), durationLabel: field("Durée affichée au client", id === "premiere" ? "1 h 30 à 2 h" : id === "naturopathie" ? "1 h 15" : "2 h") } };
 export function defaultContent(): SiteContent {
   return Object.fromEntries(Object.entries(CONTENT_SECTIONS).map(([id, section]) => [id, { revision: 0, values: Object.fromEntries(Object.entries(section.fields).map(([key, f]) => [key, f.value])) }]));
 }
