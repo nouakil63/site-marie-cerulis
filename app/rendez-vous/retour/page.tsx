@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Shell } from "@/components/Shell";
 export default function ReturnPage() {
   return (
@@ -11,15 +12,15 @@ export default function ReturnPage() {
         <p>
           Votre paiement est vérifié directement auprès de la banque. Si le
           règlement est accepté et le créneau confirmé, vous recevrez un e-mail
-          avec les informations du rendez-vous et le lien de visioconférence.
+          avec les informations du rendez-vous par téléphone, du soin à distance et du débriefing.
         </p>
         <p>
           Cette page de retour ne constitue pas une confirmation. Vérifiez votre
           boîte de réception et vos courriers indésirables.
         </p>
-        <a className="button" href="/">
+        <Link className="button" href="/">
           Revenir à l’accueil
-        </a>
+        </Link>
       </main>
     </Shell>
   );

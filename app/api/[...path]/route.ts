@@ -1,3 +1,4 @@
+import { getSiteContent, contentSchema, saveContent, uploadMedia, readMedia, exportSiteContent } from "@/lib/content-server";
 import { z } from "zod";
 import {
   database,
@@ -37,6 +38,8 @@ async function handle(request: Request) {
       path = url.pathname.replace("/api/", ""),
       method = request.method,
       db = database();
+    if (path.startsWith("media/") && method === "GET") return await readMedia(path.slice(6));
+    if (path === "site-content" && method === "GET") return json(await getSiteContent());
     if (path === "payment/notify" && method === "POST") {
       const text = await request.text();
       if (text.length > 30_000)
@@ -106,7 +109,6 @@ async function handle(request: Request) {
         config.mode === "TEST" &&
         config.payment &&
         config.email &&
-        config.meeting &&
         (await adminAllowed());
       const previewMode = await previewBookingAllowed();
       return json({
@@ -114,7 +116,7 @@ async function handle(request: Request) {
           url.searchParams.get("date") || "",
           url.searchParams.get("service") || "",
         ) }),
-        services: getServices(settings).filter((s) => s.enabled),
+        services: getServices(settings, await getSiteContent()).filter((s) => s.enabled),
         horizonDays: settings.horizonDays,
         enabled: (settings.bookingEnabled && config.live) || testMode || previewMode,
         previewMode,
@@ -134,11 +136,13 @@ async function handle(request: Request) {
     if (!path.startsWith("admin/"))
       throw new HttpError(404, "Page introuvable.");
     await requireAdmin();
+    if (path === "admin/content" && method === "POST") return json(await saveContent(contentSchema.parse(await jsonBody(request))));
+    if (path === "admin/media" && method === "POST") return json(await uploadMedia(request), 201);
     if (path === "admin/export" && method === "GET") {
       await expireHolds();
       const bookings = (await db.prepare("SELECT * FROM bookings ORDER BY start").all()).results.map(mapBooking);
       const csv = url.searchParams.get("format") === "csv";
-      const body = csv ? bookingsCsv(bookings) : JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), settings: await getSettings(), bookings, posts: await listPosts(true) }, null, 2);
+      const body = csv ? bookingsCsv(bookings) : JSON.stringify({ ...(await exportSiteContent()), version: 2, exportedAt: new Date().toISOString(), settings: await getSettings(), bookings, posts: await listPosts(true) }, null, 2);
       return new Response(body, { headers: {
         "Content-Type": csv ? "text/csv; charset=utf-8" : "application/json; charset=utf-8",
         "Content-Disposition": `attachment; filename="marie-${csv ? "rendez-vous" : "donnees"}-${localDay(Date.now())}.${csv ? "csv" : "json"}"`,
@@ -152,6 +156,7 @@ async function handle(request: Request) {
         rows = await db.prepare("SELECT * FROM bookings ORDER BY start").all();
       return json({
         settings,
+        content: await getSiteContent(),
         integrations: integrations(settings),
         bookings: rows.results.map(mapBooking),
         posts: await listPosts(true),
@@ -162,7 +167,7 @@ async function handle(request: Request) {
       if (settings.bookingEnabled && !integrations(settings).live)
         throw new HttpError(
           409,
-          "Connectez les e-mails, BRED et Google Meet avant d’ouvrir les réservations.",
+          "Connectez les e-mails et BRED avant d’ouvrir les réservations.",
         );
       await db
         .prepare(

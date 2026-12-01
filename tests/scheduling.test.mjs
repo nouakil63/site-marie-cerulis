@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import {
   DEFAULT_SETTINGS,
+  getServices,
   getSlots,
   parisTime,
   formatTime,
@@ -30,15 +31,15 @@ test("follow-up blocks all overlapping starts", () => {
   const a = parisTime("2026-11-23", "10:00"),
     slots = getSlots(
       "2026-11-23",
-      75,
+      120,
       DEFAULT_SETTINGS,
-      [{ start: a, end: a + 75 * 60000 }],
+      [{ start: a, end: a + 120 * 60000 }],
       now,
     );
   assert(!slots.includes(parisTime("2026-11-23", "09:30")));
   assert(!slots.includes(a));
-  assert(slots.includes(parisTime("2026-11-23", "11:15")));
-  assert.equal(formatTime(slots.at(-1)), "16:45");
+  assert(slots.includes(parisTime("2026-11-23", "12:00")));
+  assert.equal(formatTime(slots.at(-1)), "16:00");
 });
 test("closed Wednesday supports exceptional split windows", () => {
   assert.equal(getSlots("2026-11-25", 75, DEFAULT_SETTINGS, [], now).length, 0);
@@ -62,7 +63,7 @@ test("one-hour lead time is enforced", () => {
   assert(
     !getSlots(
       "2026-11-23",
-      75,
+      120,
       DEFAULT_SETTINGS,
       [],
       start - 30 * 60000,
@@ -111,4 +112,13 @@ test("Systempay signature detects amount tampering and wrong keys", async () => 
     false,
   );
   assert.equal(await verifyPayment(fields, key), false);
+});
+
+test("all consultations reserve two hours by default", () => {
+  for (const service of getServices(DEFAULT_SETTINGS)) {
+    assert.equal(service.duration, 120);
+    assert.equal(service.durationLabel, "2 h");
+    const slots = getSlots("2026-11-23", service.duration, DEFAULT_SETTINGS, [], now);
+    assert.equal(formatTime(slots.at(-1)), "16:00");
+  }
 });

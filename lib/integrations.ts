@@ -1,3 +1,4 @@
+import { getSiteContent } from "./content-server";
 import {
   database,
   secrets,
@@ -5,7 +6,7 @@ import {
   getBooking,
   HttpError,
 } from "./server";
-import { SERVICES, formatDate, formatTime, durationText, type Booking } from "./model";
+import { getServices, formatDate, formatTime, durationText, type Booking } from "./model";
 import { signPayment } from "./payment";
 export async function paymentForm(booking: Booking, origin: string) {
   const fields: Record<string, string> = {
@@ -31,95 +32,6 @@ export async function paymentForm(booking: Booking, origin: string) {
   };
   fields.signature = await signPayment(fields, secrets.BRED_KEY);
   return { action: "https://paiement.systempay.fr/vads-payment/", fields };
-}
-async function googleToken() {
-  if (!secrets.GOOGLE_REFRESH_TOKEN)
-    throw new Error("La visioconférence reste à connecter.");
-  const r = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    body: new URLSearchParams({
-      client_id: secrets.GOOGLE_CLIENT_ID,
-      client_secret: secrets.GOOGLE_CLIENT_SECRET,
-      refresh_token: secrets.GOOGLE_REFRESH_TOKEN,
-      grant_type: "refresh_token",
-    }),
-  });
-  const data = (await r.json()) as { access_token?: string };
-  if (!r.ok || !data.access_token)
-    throw new Error("Connexion Google à vérifier.");
-  return data.access_token;
-}
-async function syncMeeting(booking: Booking) {
-  const token = await googleToken();
-  const base = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(secrets.GOOGLE_CALENDAR_ID || "primary")}/events`;
-  const id = booking.id.replaceAll("-", "");
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    "Content-Type": "application/json",
-  };
-  if (booking.status === "cancelled") {
-    const r = await fetch(`${base}/${id}?sendUpdates=none`, {
-      method: "DELETE",
-      headers,
-    });
-    if (!r.ok && r.status !== 404 && r.status !== 410)
-      throw new Error("Annulation de la visioconférence à réessayer.");
-    return "";
-  }
-  let r = await fetch(`${base}/${id}`, { headers });
-  const dates = {
-    start: {
-      dateTime: new Date(booking.start).toISOString(),
-      timeZone: "Europe/Paris",
-    },
-    end: {
-      dateTime: new Date(booking.end).toISOString(),
-      timeZone: "Europe/Paris",
-    },
-  };
-  if (r.status === 404)
-    r = await fetch(`${base}?conferenceDataVersion=1&sendUpdates=none`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        id,
-        summary: `Consultation avec Marie Cerulis`,
-        ...dates,
-        conferenceData: {
-          createRequest: {
-            requestId: id,
-            conferenceSolutionKey: { type: "hangoutsMeet" },
-          },
-        },
-      }),
-    });
-  else if (r.ok)
-    r = await fetch(`${base}/${id}?conferenceDataVersion=1&sendUpdates=none`, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify(dates),
-    });
-  if (r.status === 409) r = await fetch(`${base}/${id}`, { headers });
-  if (!r.ok) throw new Error("Création du lien Google Meet à réessayer.");
-  const event = (await r.json()) as {
-    hangoutLink?: string;
-    conferenceData?: {
-      entryPoints?: { entryPointType: string; uri: string }[];
-    };
-  };
-  const url =
-    event.hangoutLink ||
-    event.conferenceData?.entryPoints?.find((x) => x.entryPointType === "video")
-      ?.uri;
-  if (!url)
-    throw new Error(
-      "Google prépare le lien de visioconférence. Réessayer dans un instant.",
-    );
-  await database()
-    .prepare("UPDATE bookings SET event_id=?,meeting_url=? WHERE id=?")
-    .bind(id, url, booking.id)
-    .run();
-  return url;
 }
 function escapeHtml(s: string) {
   return s.replace(
@@ -165,8 +77,7 @@ export async function deliverBooking(id: string) {
     const settings = await getSettings();
     if (!settings.email)
       throw new Error("Renseignez l’adresse professionnelle de Marie.");
-    const url = await syncMeeting(booking),
-      service = SERVICES.find((s) => s.id === booking.service)!;
+    const service = getServices(settings, await getSiteContent()).find((s) => s.id === booking.service)!;
     const cancelled = booking.status === "cancelled",
       changed = booking.revision > 0;
     const subject = cancelled
@@ -184,7 +95,7 @@ export async function deliverBooking(id: string) {
         ? booking.payment === "refund_due"
           ? "Marie vous contactera au sujet du remboursement."
           : ""
-        : `Durée : ${durationText((booking.end - booking.start) / 60000)}.\nLien de visioconférence : ${url}`,
+        : `Durée : ${durationText((booking.end - booking.start) / 60000)}.\nVotre rendez-vous commence par un appel téléphonique au ${booking.customer.phone}, suivi du soin à distance puis du débriefing. Prévoyez un endroit calme pendant toute la séance.`,
       `Montant de la consultation : ${(booking.amount / 100).toLocaleString("fr-FR")} €.`,
       booking.payment === "paid" ? "Paiement reçu." : booking.status === "manual" ? "Règlement à convenir avec Marie." : "",
       `Pour toute question : ${settings.email}`,
@@ -210,7 +121,7 @@ export async function deliverBooking(id: string) {
           : changed
             ? "Rendez-vous déplacé"
             : "Nouveau rendez-vous",
-        `${booking.customer.firstName} ${booking.customer.lastName}\n${booking.customer.email}\n${service.name} — ${durationText((booking.end - booking.start) / 60000)}\n${formatDate(booking.start)} à ${formatTime(booking.start)} (Paris).\nMontant : ${(booking.amount / 100).toLocaleString("fr-FR")} € — ${booking.payment === "paid" ? "Payé" : "Voir le statut dans votre espace"}\nAdresse de facturation : ${booking.customer.address}, ${booking.customer.postalCode} ${booking.customer.city}, ${booking.customer.country}\nMotif : ${booking.customer.reason}\nVisioconférence : ${url || "Rendez-vous annulé"}\nRetrouvez ce rendez-vous dans votre espace d’administration.`,
+        `${booking.customer.firstName} ${booking.customer.lastName}\n${booking.customer.email}\nTéléphone : ${booking.customer.phone}\n${service.name} — ${durationText((booking.end - booking.start) / 60000)}\n${formatDate(booking.start)} à ${formatTime(booking.start)} (Paris).\nMontant : ${(booking.amount / 100).toLocaleString("fr-FR")} € — ${booking.payment === "paid" ? "Payé" : "Voir le statut dans votre espace"}\nAdresse de facturation : ${booking.customer.address}, ${booking.customer.postalCode} ${booking.customer.city}, ${booking.customer.country}\nMotif : ${booking.customer.reason}\nDéroulé : appel téléphonique, soin à distance, débriefing.\nRetrouvez ce rendez-vous dans votre espace d’administration.`,
         `${id}-${booking.revision}-admin`,
       );
       await database()

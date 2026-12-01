@@ -16,6 +16,7 @@ export default function CustomerEditor({ customer, onSave, saving }: {
         <label>Nom<input name="lastName" required maxLength={80} defaultValue={customer.lastName} /></label>
       </div>
       <label>E-mail<input name="email" type="email" required maxLength={254} defaultValue={customer.email} /></label>
+      <label>Téléphone avec indicatif<input name="phone" type="tel" required minLength={8} maxLength={35} autoComplete="tel" defaultValue={customer.phone || ""} /></label>
       <label>Adresse de facturation<input name="address" required minLength={3} maxLength={250} defaultValue={customer.address} /></label>
       <div className="form-two">
         <label>Code postal<input name="postalCode" required maxLength={20} defaultValue={customer.postalCode} /></label>

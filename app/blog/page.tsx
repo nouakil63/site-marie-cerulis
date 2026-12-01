@@ -1,3 +1,4 @@
+import { Text } from "@/components/SiteEditor";
 import { Shell } from "@/components/Shell";
 import PostCards from "@/components/PostCards";
 import { listPosts } from "@/lib/server";
@@ -7,13 +8,10 @@ export default async function Blog() {
   return (
     <Shell>
       <main id="contenu">
-        <div className="page-intro">
-          <span className="overline">Le journal de Marie</span>
-          <h1>Au fil du vivant.</h1>
-          <p>
-            Des mots, des idées et des invitations à porter un autre regard sur
-            le quotidien.
-          </p>
+        <div className="page-intro" data-cms-section="blog">
+          <span className="overline"><Text section="blog" field="label" /></span>
+          <h1><Text section="blog" field="title" /></h1>
+          <p><Text section="blog" field="body" /></p>
         </div>
         <section className="section blog-list">
           <PostCards posts={await listPosts()} />

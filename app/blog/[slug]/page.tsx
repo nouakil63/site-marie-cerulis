@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { postImage } from "@/lib/site-content";
 import { notFound } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { listPosts } from "@/lib/server";
@@ -12,20 +14,20 @@ export default async function Article({
   if (!post) notFound();
   return (
     <Shell>
-      <main id="contenu" className="article">
-        <a className="text-link" href="/blog">
+      <main id="contenu" className="article" data-cms-post={post.id}>
+        <Link className="text-link" href="/blog">
           Le journal
-        </a>
+        </Link>
         <span className="overline">{post.category}</span>
         <h1>{post.title}</h1>
         <p className="lead">{post.excerpt}</p>
-        <img src={`/images/${post.image}.jpg`} alt="" />
+        <img src={postImage(post.image)} alt="" />
         {post.body.split(/\n\s*\n/).map((p, i) => (
           <p key={i}>{p}</p>
         ))}
-        <a className="button" href="/rendez-vous">
+        <Link className="button" href="/rendez-vous">
           Prendre un temps pour soi
-        </a>
+        </Link>
       </main>
     </Shell>
   );

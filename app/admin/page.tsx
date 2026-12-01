@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { adminAllowed } from "@/lib/server";
 import AdminLogin from "@/components/AdminLogin";
 import Admin from "@/components/Admin";
@@ -14,12 +15,12 @@ export default async function AdminPage() {
       <Shell>
         <main id="contenu" className="article">
           <h1>L’espace de Marie.</h1>
-          <p>Connectez-vous pour gérer les rendez-vous, les horaires, les tarifs et les articles.</p>
+          <p>Connectez-vous pour gérer les rendez-vous, les horaires, les tarifs, les textes, les photos et les articles.</p>
           <AdminLogin />
           <p>
-            <a className="text-link" href="/">
+            <Link className="text-link" href="/">
               Revenir au site
-            </a>
+            </Link>
           </p>
         </main>
       </Shell>

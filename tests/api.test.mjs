@@ -1,4 +1,5 @@
 import test from "node:test";
+import { getPool } from "../lib/postgres.mjs";
 import assert from "node:assert/strict";
 import { localDay, parisTime } from "../lib/model.ts";
 const origin = process.env.TEST_ORIGIN || "http://127.0.0.1:3000";
@@ -17,6 +18,7 @@ const customer = {
   firstName: "Test",
   lastName: "Automatique",
   email: "verification@example.com",
+  phone: "+33 6 00 00 00 00",
   address: "1 rue de Test",
   postalCode: "75001",
   city: "Paris",
@@ -26,8 +28,22 @@ const customer = {
   consent: true,
 };
 const created = [];
+const createdBookingIds = new Set(), createdMediaIds = new Set();
+const pool = getPool();
+const oldTestPost = (await pool.query("SELECT * FROM posts WHERE id='test-local-post'")).rows[0];
+const oldQuote = (await pool.query("SELECT * FROM site_content WHERE section_id='quote'")).rows[0];
+async function cleanup() {
+  await pool.query("DELETE FROM bookings WHERE id=ANY($1::text[])", [[...createdBookingIds]]);
+  await pool.query("DELETE FROM site_media WHERE id=ANY($1::uuid[])", [[...createdMediaIds]]);
+  if (oldQuote) await pool.query("UPDATE site_content SET content=$1,revision=$2,updated_at=$3 WHERE section_id='quote'", [oldQuote.content,oldQuote.revision,oldQuote.updated_at]);
+  else await pool.query("DELETE FROM site_content WHERE section_id='quote'");
+  if (!oldTestPost) await pool.query("DELETE FROM posts WHERE id='test-local-post'");
+  else await pool.query("UPDATE posts SET title=$1,slug=$2,category=$3,excerpt=$4,body=$5,image=$6,published=$7,updated=$8 WHERE id=$9", [oldTestPost.title,oldTestPost.slug,oldTestPost.category,oldTestPost.excerpt,oldTestPost.body,oldTestPost.image,oldTestPost.published,oldTestPost.updated,oldTestPost.id]);
+  await pool.query("INSERT INTO settings(id,value) VALUES('general',$1) ON CONFLICT(id) DO UPDATE SET value=excluded.value", [JSON.stringify(baseline.settings)]);
+  await pool.end();
+}
 async function api(path, body, method = "POST", auth = true, csrf = true) {
-  return fetch(origin + path, {
+  const response = await fetch(origin + path, {
     method,
     headers: {
       "Content-Type": "application/json",
@@ -36,6 +52,11 @@ async function api(path, body, method = "POST", auth = true, csrf = true) {
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
+  if (response.status === 201 && ["/api/booking","/api/admin/booking"].includes(path)) {
+    const result = await response.clone().json();
+    if (result.id) createdBookingIds.add(result.id);
+  }
+  return response;
 }
 const baseline = await (await api("/api/admin/data", undefined, "GET")).json();
 let date = localDay(Date.now() + 3 * 86400000);
@@ -339,8 +360,68 @@ await test("preview checkout stores a real test appointment without payment or d
   assert.equal(booking.meetingUrl,null);
   assert.equal((await api(`/api/admin/booking/${booking.id}`,{action:"cancel",revision:booking.revision},"PATCH")).status,200);
 });
+await test("every consultation reserves two hours and a phone number is required", async () => {
+  const available = await (await api(`/api/availability?date=${date}&service=naturopathie`,undefined,"GET")).json();
+  assert(available.services.every(service => service.duration === 120));
+  for (const service of available.services) {
+    const response = await api("/api/booking", {service:service.id,start:available.slots[0],customer,expectedAmount:service.price*100,expectedDuration:120});
+    assert.equal(response.status,201);
+    const {id} = await response.json();
+    const rows = await pool.query('SELECT start,"end",customer FROM bookings WHERE id=$1',[id]);
+    assert.equal(rows.rows[0].end-rows.rows[0].start,120*60000);
+    assert.equal(JSON.parse(rows.rows[0].customer).phone,customer.phone);
+    assert.equal((await pool.query("SELECT 1 FROM slot_locks WHERE booking_id=$1",[id])).rowCount,8);
+    const taken = await (await api(`/api/availability?date=${date}&service=${service.id}`,undefined,"GET")).json();
+    assert(!taken.slots.includes(available.slots[0]+105*60000));
+    assert(taken.slots.includes(available.slots[0]+120*60000));
+    await api(`/api/admin/booking/${id}`,{action:"cancel",revision:0},"PATCH");
+  }
+  const {phone,...missingPhone} = customer;
+  assert.equal((await api("/api/admin/booking",{service:"premiere",start,customer:missingPhone})).status,400);
+  assert.equal((await api("/api/admin/booking",{service:"premiere",start,customer:{...customer,phone:"incorrect"}})).status,400);
+});
+await test("section publishing persists, remains escaped and rejects concurrent or anonymous edits", async () => {
+  const content = await (await api("/api/site-content",undefined,"GET",false)).json();
+  const input = {section:"quote",revision:content.quote.revision,values:{...content.quote.values,first:"Texte de vérification <script>alert(1)</script>"}};
+  assert.equal((await api("/api/admin/content",input,"POST",false)).status,403);
+  assert.equal((await api("/api/admin/content",input,"POST",true,false)).status,403);
+  const response = await api("/api/admin/content",input);
+  assert.equal(response.status,200);
+  const saved = await response.json();
+  assert.equal(saved.revision,input.revision+1);
+  assert.equal((await api("/api/admin/content",input)).status,409);
+  const publicContent = await (await api("/api/site-content",undefined,"GET",false)).json();
+  assert.equal(publicContent.quote.values.first,input.values.first);
+  const page = await (await fetch(origin)).text();
+  assert(page.includes("Texte de vérification &lt;script&gt;"));
+  assert(!page.includes("<script>alert(1)</script>"));
+  const unsafe = {section:"portrait",revision:content.portrait.revision,values:{...content.portrait.values,image:"javascript:alert(1)"}};
+  assert.equal((await api("/api/admin/content",unsafe)).status,400);
+  assert.equal((await api("/api/admin/content",{...input,section:"__proto__"})).status,400);
+  await api("/api/admin/content",{section:"quote",revision:saved.revision,values:content.quote.values});
+});
+await test("uploaded photos persist publicly, reject non-images and require admin rights", async () => {
+  const bytes = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aJ1sAAAAASUVORK5CYII=","base64");
+  assert.equal((await fetch(origin+"/api/admin/media",{method:"POST",headers:{Origin:origin,"Content-Type":"image/png"},body:bytes})).status,403);
+  assert.equal((await fetch(origin+"/api/admin/media",{method:"POST",headers:{Origin:origin,Cookie:cookie,"Content-Type":"image/png"},body:"<html>bad</html>"})).status,400);
+  const response = await fetch(origin+"/api/admin/media",{method:"POST",headers:{Origin:origin,Cookie:cookie,"Content-Type":"image/png"},body:bytes});
+  assert.equal(response.status,201);
+  const {url} = await response.json();
+  createdMediaIds.add(url.split("/").at(-1));
+  const photo = await fetch(origin+url);
+  assert.equal(photo.status,200);
+  assert.equal(photo.headers.get("Content-Type"),"image/png");
+  assert.equal(photo.headers.get("X-Content-Type-Options"),"nosniff");
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()),bytes);
+  const backup = await (await api("/api/admin/export",undefined,"GET")).json();
+  assert(backup.content.quote);
+  assert(backup.media.some(item=>item.id===url.split("/").at(-1)));
+});
+
 await test("signout invalidates the administrative session",async()=>{
   const r = await fetch(origin+"/api/auth/sign-out",{method:"POST",headers:{Origin:origin,Cookie:cookie,"Content-Type":"application/json"},body:"{}"});
   assert.equal(r.status,200);
   assert.equal((await api("/api/admin/data",undefined,"GET")).status,403);
 });
+
+await cleanup();

@@ -1,10 +1,12 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Text, ContentImage } from "@/components/SiteEditor";
 import {
   ChevronLeft,
   ChevronRight,
   Check,
-  Video,
+  Phone,
   Clock,
   ShieldCheck,
   Globe2,
@@ -35,6 +37,7 @@ const zones = [
   ["Indian/Mauritius", "Maurice"],
 ];
 export default function BookingFlow({ initialServices, horizonDays }: { initialServices: Service[]; horizonDays: number }) {
+  const [now] = useState(() => Date.now());
   const [services, setServices] = useState(initialServices);
   const [monthSlots, setMonthSlots] = useState<Record<string, number[]>>({});
   const [step, setStep] = useState(1),
@@ -57,6 +60,8 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("consultation");
     if (initialServices.some((s) => s.id === id)) {
+      // Initialize a deep link after hydration, without changing server-rendered output.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setServiceId(id as Service["id"]);
       setStep(2);
     }
@@ -66,6 +71,8 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
   useEffect(() => {
     if (!service) return;
     const controller = new AbortController();
+    // This effect synchronizes the form with an abortable availability request.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     setError("");
     setSelected(null);
@@ -102,6 +109,8 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
       });
     return () => controller.abort();
   }, [monthKey, serviceId]);
+  // A changed day or consultation invalidates the previously selected appointment.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setSelected(null); }, [date, serviceId]);
   const start = new Date(month.getFullYear(), month.getMonth(), 1),
     offset = (start.getDay() + 6) % 7,
@@ -109,7 +118,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
       month: "long",
       year: "numeric",
     }),
-    today = localDay(Date.now());
+    today = localDay(now);
   const days = Array.from({ length: 42 }, (_, i) => {
     const d = new Date(start);
     d.setDate(1 - offset + i);
@@ -164,8 +173,8 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
       setSubmitting(false);
     }
   }
-  if (previewId) return <section className="booking-empty"><h2>Votre réservation de test est enregistrée.</h2><p>Retrouvez-la dans le calendrier de l’administration. Aucun paiement n’a été encaissé, aucun e-mail n’a été envoyé et aucun lien de visio n’a été créé.</p><a className="button" href="/admin">Voir le calendrier</a></section>;
-  if (!service) return <div className="booking-empty"><h2>Une pause dans les réservations.</h2><p>Les consultations seront à nouveau proposées prochainement.</p><a className="text-link" href="/">Revenir à l’accueil</a></div>;
+  if (previewId) return <section className="booking-empty"><h2>Votre réservation de test est enregistrée.</h2><p>Retrouvez-la dans le calendrier de l’administration. Aucun paiement n’a été encaissé, aucun e-mail n’a été envoyé.</p><a className="button" href="/admin">Voir le calendrier</a></section>;
+  if (!service) return <div className="booking-empty"><h2>Une pause dans les réservations.</h2><p>Les consultations seront à nouveau proposées prochainement.</p><Link className="text-link" href="/">Revenir à l’accueil</Link></div>;
   return (
     <div className="booking-layout">
       <div className="booking-main">
@@ -222,14 +231,15 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                       : "service-option"
                   }
                   key={s.id}
+                  data-cms-section={`service-${s.id}`}
                   onClick={() => setServiceId(s.id)}
                   aria-pressed={serviceId === s.id}
                 >
                   <span className="radio" />
                   <span>
-                    <strong>{s.name}</strong>
-                    <small>{s.subtitle}</small>
-                    <span>{s.durationLabel} · En visioconférence</span>
+                    <strong><Text section={`service-${s.id}`} field="name" /></strong>
+                    <small><Text section={`service-${s.id}`} field="subtitle" /></small>
+                    <span>{s.durationLabel} · Appel, soin & débriefing</span>
                   </span>
                   <b>{s.price} €</b>
                 </button>
@@ -243,6 +253,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
         {step === 2 && (
           <section>
             <h2>Trouvons le bon moment.</h2>
+            <p>Un rendez-vous réserve {service.durationLabel} pour l’appel téléphonique, le soin à distance et le débriefing.</p>
             <label className="zone-label">
               <Globe2 size={18} />
               Votre fuseau horaire
@@ -279,7 +290,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                   <button
                     className="icon-button"
                     aria-label="Mois suivant"
-                    disabled={monthKey >= localDay(Date.now() + horizonDays * 86400000).slice(0, 7)}
+                    disabled={monthKey >= localDay(now + horizonDays * 86400000).slice(0, 7)}
                     onClick={() =>
                       setMonth(
                         new Date(month.getFullYear(), month.getMonth() + 1, 1),
@@ -301,7 +312,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                       disabled={
                         d.date < today ||
                         d.outside ||
-                        Date.parse(d.date) > Date.now() + horizonDays * 86400000 || loading || !monthSlots[d.date]?.length
+                        Date.parse(d.date) > now + horizonDays * 86400000 || loading || !monthSlots[d.date]?.length
                       }
                       className={d.date === date && monthSlots[d.date]?.length ? "chosen" : monthSlots[d.date]?.length ? "available-day" : ""}
                       aria-label={new Date(
@@ -331,7 +342,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                           onClick={() => setSelected(s)}
                           aria-pressed={selected === s}
                         >
-                          {formatTime(s, timezone)}
+                          {formatTime(s, timezone)} – {formatTime(s + service.duration * 60000, timezone)}
                           {localDay(s, timezone) !== date && (
                             <small>{localDay(s, timezone)}</small>
                           )}
@@ -413,6 +424,11 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                   autoComplete="email"
                   defaultValue={customer?.email}
                 />
+              </label>
+              <label>
+                Téléphone avec indicatif du pays
+                <input name="phone" type="tel" required minLength={8} maxLength={35} autoComplete="tel" placeholder="Ex. +33 6 12 34 56 78" defaultValue={customer?.phone} />
+                <small>Marie vous appelle à ce numéro au début du rendez-vous.</small>
               </label>
               <label>
                 Adresse de facturation
@@ -503,10 +519,10 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
           <section>
             <h2>Vérifiez votre rendez-vous.</h2>
             <div className="review">
-              <h3>{service.name}</h3>
+              <h3><Text section={`service-${service.id}`} field="name" /></h3>
               <p>
                 {formatDate(selected, timezone)} à{" "}
-                {formatTime(selected, timezone)}
+                {formatTime(selected, timezone)} – {formatTime(selected + service.duration * 60000, timezone)}
                 <br />
                 <small>{timezone}</small>
               </p>
@@ -516,7 +532,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                   {customer.firstName} {customer.lastName}
                 </strong>
                 <br />
-                {customer.email}
+                {customer.email}<br />{customer.phone}
               </p>
               <p>
                 {customer.address}
@@ -530,7 +546,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
               </p>
             </div>
             <p className="muted">
-              {previewMode ? "En version de test, le rendez-vous sera enregistré sans paiement, e-mail ni lien de visio." : "La confirmation et votre lien de visioconférence sont envoyés par e-mail après validation du paiement."}
+              {previewMode ? "En version de test, le rendez-vous sera enregistré sans paiement ni e-mail." : "La confirmation est envoyée par e-mail après validation du paiement. Marie vous appelle au numéro indiqué."}
             </p>
             <div className="actions">
               <button className="button ghost" onClick={() => setStep(3)}>
@@ -554,23 +570,23 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
         )}
       </div>
       <aside className="booking-summary">
-        <img src="/images/ocean.jpg" alt="" />
+        <ContentImage section="booking" alt="" data-cms-section="booking" />
         <div>
-          <span className="overline">Votre rendez-vous avec Marie</span>
-          <h3>{service.name}</h3>
+          <span className="overline"><Text section="booking" field="summary" /></span>
+          <h3><Text section={`service-${service.id}`} field="name" /></h3>
           <p>
             <Clock />
             {service.durationLabel}
           </p>
           <p>
-            <Video />
-            Google Meet · Lien envoyé par e-mail
+            <Phone />
+            Appel téléphonique, soin, puis débriefing
           </p>
           {selected && (
             <p className="summary-date">
               {formatDate(selected, timezone)}
               <br />
-              {formatTime(selected, timezone)} · {timezone}
+              {formatTime(selected, timezone)} – {formatTime(selected + service.duration * 60000, timezone)} · {timezone}
             </p>
           )}
           <div className="summary-price">

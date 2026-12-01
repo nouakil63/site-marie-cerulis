@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   CalendarDays,
@@ -11,7 +12,7 @@ import {
   X,
   Check,
   Clock,
-  Video,
+  Phone,
   ExternalLink,
   List,
   CalendarRange,
@@ -37,6 +38,8 @@ import { authClient } from "@/lib/auth-client";
 import ServiceSettings from "@/components/ServiceSettings";
 import ExceptionForm from "@/components/ExceptionForm";
 import CustomerEditor from "@/components/CustomerEditor";
+import { PhotoPicker } from "@/components/SiteEditor";
+import { postImage, type SiteContent } from "@/lib/site-content";
 const days = [
   "Dimanche",
   "Lundi",
@@ -48,12 +51,12 @@ const days = [
 ];
 type Data = {
   settings: Settings;
+  content: SiteContent;
   bookings: Booking[];
   posts: Post[];
   integrations: {
     payment: boolean;
     email: boolean;
-    meeting: boolean;
     live: boolean;
     mode: string;
   };
@@ -100,6 +103,9 @@ function Modal({
   );
 }
 export default function Admin() {
+  const articleOpened = useRef(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [uploadingPost, setUploadingPost] = useState(false);
   const [data, setData] = useState<Data | null>(null),
     [settings, setSettings] = useState<Settings>(
       structuredClone(DEFAULT_SETTINGS),
@@ -117,17 +123,26 @@ export default function Admin() {
     [preview, setPreview] = useState(false),
     [search, setSearch] = useState(""),
     [statusFilter, setStatusFilter] = useState("all");
-  const services = getServices(settings);
+  const services = getServices(settings, data?.content);
   function openBooking(date = localDay(Date.now() + 86400000), time = "09:30") { setNewBooking({date, time}); }
   const load = useCallback(async () => {
     const r = await fetch("/api/admin/data");
     const result = (await r.json()) as Data & { error?: string };
     if (!r.ok) throw new Error(result.error);
     setData(result);
+    setNow(Date.now());
     setSettings(result.settings);
+    const params = new URLSearchParams(location.search);
+    const requestedTab = params.get("tab");
+    if (requestedTab && ["calendar","reservations","availability","tariffs","blog","settings"].includes(requestedTab)) setTab(requestedTab);
+    const id = params.get("article");
+    if (!id || articleOpened.current) return;
+    articleOpened.current = true;
+    const article = result.posts.find((p) => p.id === id);
+    if (article) { setTab("blog"); setPost(article); setPreview(false); }
   }, []);
   useEffect(() => {
-    load().catch((e) => setError(e.message));
+    void Promise.resolve().then(load).catch((e) => setError(e.message));
   }, [load]);
   async function mutate(url: string, body: unknown, method = "POST") {
     setSaving(true);
@@ -195,7 +210,7 @@ export default function Admin() {
         ),
     ),
   );
-  const future = active.filter((b) => b.start > Date.now()),
+  const future = active.filter((b) => b.start > now),
     pendingDelivery = (data?.bookings || []).filter(
       (b) =>
         ["confirmed", "manual", "cancelled"].includes(b.status) &&
@@ -221,12 +236,12 @@ export default function Admin() {
   return (
     <div className="admin">
       <aside className="admin-sidebar">
-        <a className="brand" href="/">
+        <Link className="brand" href="/">
           <Waves />
           <span>
             Marie Cerulis<small>Votre espace</small>
           </span>
-        </a>
+        </Link>
         <div className="sidebar-nav">
           {[
             ["calendar", "Mon calendrier", CalendarDays],
@@ -253,18 +268,19 @@ export default function Admin() {
             );
           })}
         </div>
-        <a className="sidebar-site" href="/" target="_blank" rel="noreferrer">
+        <Link className="sidebar-site" href="/?edit=1"><ExternalLink size={17} />Modifier le site</Link>
+        <Link className="sidebar-site" href="/" target="_blank" rel="noreferrer">
           <ExternalLink size={17} />
           Voir le site
-        </a>
-        <a
+        </Link>
+        <Link
           className="sidebar-site"
           href="/"
           onClick={async (event) => { event.preventDefault(); await authClient.signOut(); window.location.assign("/"); }}
           target="_top"
         >
           Se déconnecter
-        </a>
+        </Link>
       </aside>
       <main className="admin-main">
         <header className="admin-header">
@@ -384,7 +400,7 @@ export default function Admin() {
                             key={date}
                             onClick={() => setException(date)}
                             className={
-                              date === localDay(Date.now()) ? "today" : ""
+                              date === localDay(now) ? "today" : ""
                             }
                           >
                             <span>
@@ -811,7 +827,7 @@ export default function Admin() {
                 <div className="admin-posts">
                   {data.posts.map((p) => (
                     <article key={p.id}>
-                      <img src={`/images/${p.image}.jpg`} alt="" />
+                      <img src={postImage(p.image)} alt="" />
                       <div>
                         <span className={`badge ${p.published ? "green" : ""}`}>
                           {p.published ? "Publié" : "Brouillon"}
@@ -869,8 +885,6 @@ export default function Admin() {
                     {[
                       [
                         ShieldCheck,
-  Banknote,
-  Download,
                         "Paiement BRED / Systempay",
                         data.integrations.payment,
                         "Le contrat et les accès de la banque permettront d’activer le paiement sécurisé.",
@@ -882,10 +896,10 @@ export default function Admin() {
                         "À connecter lorsque votre adresse professionnelle et votre domaine seront prêts.",
                       ],
                       [
-                        Video,
-                        "Google Meet",
-                        data.integrations.meeting,
-                        "Connecter votre compte pour créer un lien unique à chaque réservation.",
+                        Phone,
+                        "Rendez-vous par téléphone",
+                        true,
+                        "Appel téléphonique, soin à distance puis débriefing. Le numéro du client figure sur sa fiche.",
                       ],
                     ].map(([Icon, title, ready, description]) => {
                       const I = Icon as typeof Mail;
@@ -906,7 +920,7 @@ export default function Admin() {
                 </section>
                 <section className="admin-panel">
                   <h2>Exporter vos données</h2>
-                  <p>Téléchargez vos rendez-vous, les fiches clients, les horaires, les tarifs et les articles. Ce fichier contient les coordonnées de vos clients : conservez-le dans un espace privé.</p>
+                  <p>Téléchargez vos rendez-vous, les fiches clients, les horaires, les tarifs, les articles, les textes du site et les photographies. Ce fichier contient les coordonnées de vos clients : conservez-le dans un espace privé.</p>
                   <a className="button outline small" href="/api/admin/export" download><Download size={16} />Télécharger mes données (JSON)</a>
                 </section>
                 <section className="admin-panel">
@@ -976,18 +990,8 @@ export default function Admin() {
               <span className="badge">{statusLabel[edit.status]}</span>{" "}
               <span className="badge">{paymentLabel[edit.payment]}</span>
             </p>
-            {edit.meetingUrl && (
-              <p>
-                <a
-                  className="text-link"
-                  href={edit.meetingUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Ouvrir la visioconférence
-                </a>
-              </p>
-            )}
+            <p><strong>Téléphone :</strong> {edit.customer.phone ? <a className="text-link" href={`tel:${edit.customer.phone.replace(/[^+0-9]/g, "")}`}>{edit.customer.phone}</a> : "À renseigner"}</p>
+            <p>Appel téléphonique, soin à distance, puis débriefing.</p>
             {["confirmed", "manual"].includes(edit.status) && <CustomerEditor customer={edit.customer} saving={saving} onSave={async (customer) => {
               if (await mutate(`/api/admin/booking/${edit.id}`, { action: "customer", customer, revision: edit.revision }, "PATCH")) setEdit(null);
             }} />}
@@ -1131,6 +1135,7 @@ export default function Admin() {
                 firstName: String(f.get("firstName")),
                 lastName: String(f.get("lastName")),
                 email: String(f.get("email")),
+                phone: String(f.get("phone")),
                 address: String(f.get("address")),
                 postalCode: String(f.get("postalCode")),
                 city: String(f.get("city")),
@@ -1201,6 +1206,7 @@ export default function Admin() {
               E-mail
               <input name="email" type="email" required />
             </label>
+            <label>Téléphone avec indicatif<input name="phone" type="tel" required minLength={8} maxLength={35} placeholder="+33 6 12 34 56 78" /></label>
             <label>
               Adresse de facturation
               <input name="address" minLength={3} required />
@@ -1260,7 +1266,7 @@ export default function Admin() {
           </div>
           {preview ? (
             <article className="article-preview">
-              <img src={`/images/${post.image}.jpg`} alt="" />
+              <img src={postImage(post.image)} alt="" />
               <span className="overline">{post.category}</span>
               <h2>{post.title || "Le titre de votre article"}</h2>
               <p className="lead">{post.excerpt}</p>
@@ -1273,7 +1279,7 @@ export default function Admin() {
               className="client-form"
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (await mutate("/api/admin/posts", post)) setPost(null);
+                if (!uploadingPost && await mutate("/api/admin/posts", post)) setPost(null);
               }}
             >
               <label>
@@ -1321,19 +1327,7 @@ export default function Admin() {
                     }
                   />
                 </label>
-                <label>
-                  Photographie
-                  <select
-                    value={post.image}
-                    onChange={(e) =>
-                      setPost({ ...post, image: e.target.value })
-                    }
-                  >
-                    <option value="ocean">L’océan</option>
-                    <option value="whale">La baleine</option>
-                    <option value="marie">Marie</option>
-                  </select>
-                </label>
+                <PhotoPicker value={postImage(post.image)} onBusy={setUploadingPost} onChange={(image) => setPost((current) => current ? { ...current, image } : current)} />
               </div>
               <label>
                 Introduction

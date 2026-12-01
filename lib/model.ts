@@ -1,3 +1,4 @@
+import type { SiteContent } from "./site-content";
 export const SERVICES = [
   {
     id: "premiere",
@@ -5,7 +6,7 @@ export const SERVICES = [
     subtitle: "Faire connaissance, prendre le temps",
     price: 95,
     duration: 120,
-    durationLabel: "1 h 30 à 2 h",
+    durationLabel: "2 h",
     description:
       "Un temps d’échange pour explorer votre quotidien, vos habitudes et vos attentes, puis dessiner ensemble un accompagnement qui vous ressemble.",
   },
@@ -14,8 +15,8 @@ export const SERVICES = [
     name: "Suivi naturopathique",
     subtitle: "Avancer à votre rythme",
     price: 65,
-    duration: 75,
-    durationLabel: "1 h 15",
+    duration: 120,
+    durationLabel: "2 h",
     description:
       "Un rendez-vous pour faire le point sur ce qui a évolué, ajuster les pistes explorées et trouver votre propre équilibre au quotidien.",
   },
@@ -24,8 +25,8 @@ export const SERVICES = [
     name: "Suivi énergétique",
     subtitle: "S’accorder un espace de présence",
     price: 65,
-    duration: 75,
-    durationLabel: "1 h 15",
+    duration: 120,
+    durationLabel: "2 h",
     description:
       "Une parenthèse d’écoute et de présence pour vous reconnecter à vos ressentis, dans le respect de vos besoins et de votre sensibilité.",
   },
@@ -34,17 +35,18 @@ export type ServiceId = (typeof SERVICES)[number]["id"];
 export type ServiceOptions = { price: number; duration: number; enabled: boolean };
 export const DEFAULT_SERVICES: Record<ServiceId, ServiceOptions> = {
   premiere: { price: 95, duration: 120, enabled: true },
-  naturopathie: { price: 65, duration: 75, enabled: true },
-  energetique: { price: 65, duration: 75, enabled: true },
+  naturopathie: { price: 65, duration: 120, enabled: true },
+  energetique: { price: 65, duration: 120, enabled: true },
 };
 export function durationText(minutes: number) {
   const hours = Math.floor(minutes / 60), remainder = minutes % 60;
   return hours ? `${hours} h${remainder ? ` ${String(remainder).padStart(2, "0")}` : ""}` : `${minutes} min`;
 }
-export function getServices(settings: Pick<Settings, "services">) {
+export function getServices(settings: Pick<Settings, "services">, content?: SiteContent) {
   return SERVICES.map((service) => {
     const options = settings.services?.[service.id] ?? DEFAULT_SERVICES[service.id];
-    return { ...service, ...options, durationLabel: options.duration === service.duration ? service.durationLabel : durationText(options.duration) };
+    const copy = content?.[`service-${service.id}`]?.values;
+    return { ...service, ...(copy ? { name: copy.name, subtitle: copy.subtitle, description: copy.description } : {}), ...options, durationLabel: options.duration === service.duration ? service.durationLabel : durationText(options.duration) };
   });
 }
 export type Service = ReturnType<typeof getServices>[number];
@@ -96,6 +98,7 @@ export type Customer = {
   firstName: string;
   lastName: string;
   email: string;
+  phone: string;
   address: string;
   postalCode: string;
   city: string;

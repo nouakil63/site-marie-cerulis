@@ -2,8 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { useSiteContent } from "@/components/SiteEditor";
+import { contentValue } from "@/lib/site-content";
 
 export default function OceanBackground() {
+  const content = useSiteContent();
+  const photoMode = contentValue(content, "welcome", "backgroundMode") === "photo";
+  const poster = contentValue(content, "welcome", "background");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -51,15 +56,15 @@ export default function OceanBackground() {
       <div className="welcome-backdrop" aria-hidden="true">
         <div className="welcome-backdrop-frame">
           <img
-            src="/images/ocean-waves-poster.jpg"
+            src={poster}
             alt=""
             fetchPriority="high"
           />
           <video
             ref={videoRef}
-            src={enabled ? "/videos/ocean-waves.mp4" : undefined}
-            poster="/images/ocean-waves-poster.jpg"
-            autoPlay={enabled}
+            src={enabled && !photoMode ? "/videos/ocean-waves.mp4" : undefined}
+            poster={poster}
+            autoPlay={enabled && !photoMode}
             muted
             loop
             playsInline
@@ -68,12 +73,12 @@ export default function OceanBackground() {
             onPlaying={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onError={() => setUnavailable(true)}
-            hidden={unavailable}
+            hidden={unavailable || photoMode}
           />
           <div className="welcome-tint" />
         </div>
       </div>
-      {!unavailable && (
+      {!unavailable && !photoMode && (
         <button
           type="button"
           className="welcome-motion"

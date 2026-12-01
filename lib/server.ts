@@ -1,3 +1,4 @@
+import { validImagePath } from "./site-content";
 import { headers } from "next/headers";
 import { getAuth } from "./auth";
 import { database } from "./database";
@@ -72,18 +73,12 @@ export function integrations(settings: Settings) {
   const email = Boolean(
     secrets.RESEND_API_KEY && secrets.EMAIL_FROM && settings.email,
   );
-  const meeting = Boolean(
-    secrets.GOOGLE_CLIENT_ID &&
-      secrets.GOOGLE_CLIENT_SECRET &&
-      secrets.GOOGLE_REFRESH_TOKEN,
-  );
   const live =
     payment &&
     email &&
-    meeting &&
     secrets.BRED_MODE === "PRODUCTION" &&
     secrets.PUBLIC_CALLBACK_READY === "true";
-  return { payment, email, meeting, live, mode: secrets.BRED_MODE || "TEST" };
+  return { payment, email, live, mode: secrets.BRED_MODE || "TEST" };
 }
 const time = z
   .string()
@@ -124,6 +119,7 @@ export const customerSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().min(1).max(80),
   email: z.string().trim().email().max(254),
+  phone: z.string().trim().min(8).max(35).regex(/^\+?[0-9 ()+.-]+$/).refine((value) => value.replace(/\D/g, "").length >= 8 && value.replace(/\D/g, "").length <= 15, "Indiquez un numéro de téléphone valide avec son indicatif."),
   address: z.string().trim().min(3).max(250),
   postalCode: z.string().trim().min(1).max(20),
   city: z.string().trim().min(1).max(100),
@@ -276,7 +272,6 @@ export async function createBooking(
     secrets.BRED_MODE === "TEST" &&
     configured.payment &&
     configured.email &&
-    configured.meeting &&
     (await adminAllowed());
   if (!manual && !(settings.bookingEnabled && configured.live) && !testCheckout)
     throw new HttpError(
@@ -362,7 +357,7 @@ export const postSchema = z.object({
   category: z.string().trim().min(1).max(80),
   excerpt: z.string().trim().min(1).max(400),
   body: z.string().trim().min(10).max(50000),
-  image: z.enum(["ocean", "whale", "marie"]),
+  image: z.string().refine((value) => ["ocean", "whale", "marie"].includes(value) || validImagePath(value)),
   published: z.number().int().min(0).max(1),
 });
 export async function listPosts(admin = false): Promise<Post[]> {
