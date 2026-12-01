@@ -17,6 +17,10 @@ export const CONTENT_SECTIONS: Record<string, ContentSection> = {
     button: field("Bouton", "Prendre rendez-vous"), phone: field("Indication sous le bouton", "Par téléphone, où que vous soyez."),
     frame: { ...field("Forme du cadre", "soft", "choice"), options: [{value:"soft",label:"Rectangle aux angles doux"},{value:"oval",label:"Ovale"},{value:"square",label:"Rectangle droit"}] },
   } },
+  botanical: { label: "Accueil · touches végétales", page: "/", fields: {
+    image: field("Feuillage décoratif · PNG ou WebP transparent conseillé", "/images/botanical-eucalyptus.webp", "image"),
+    visibility: { ...field("Afficher les touches végétales", "shown", "choice"), options: [{ value: "shown", label: "Afficher" }, { value: "hidden", label: "Masquer" }] },
+  } },
   approach: { label: "Accueil · votre approche", page: "/", fields: {
     lead: field("Introduction", "Nous possédons tous un patrimoine génétique, fruit de notre héritage. Pourtant, nous ne sommes pas uniquement définis par celui-ci.", "long"),
     first: field("Notre équilibre", "Au fil du temps, notre organisme évolue au gré de nos expériences, de notre mode alimentaire et de notre environnement. Notre équilibre physiologique dépend de nombreux facteurs liés au quotidien, à l’alimentation, au sommeil, à l’activité physique, à l’état émotionnel, au stress mais aussi à l’environnement extérieur.", "long"),

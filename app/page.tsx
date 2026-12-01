@@ -6,6 +6,7 @@ import { getSiteContent } from "@/lib/content-server";
 import { Text, ContentImage } from "@/components/SiteEditor";
 import PostCards from "@/components/PostCards";
 import WelcomeSection from "@/components/WelcomeSection";
+import BotanicalAccent from "@/components/BotanicalAccent";
 import { Leaf, Sparkles } from "lucide-react";
 export const dynamic = "force-dynamic";
 export default async function Home() {
@@ -27,6 +28,6 @@ export default async function Home() {
     </section>
     <section className="ocean-break" data-cms-section="ocean"><ContentImage section="ocean" loading="lazy" /><div><span><Text section="ocean" field="label" /></span><h2><Text section="ocean" field="title" /></h2></div></section>
     <section className="section journal-section"><div className="section-heading" data-cms-section="journalIntro"><div><span className="overline"><Text section="journalIntro" field="label" /></span><h2><Text section="journalIntro" field="title" /></h2></div><Link className="text-link" href="/blog"><Text section="journalIntro" field="button" /></Link></div><PostCards posts={posts.slice(0, 3)} /></section>
-    <section className="final-cta" data-cms-section="invitation"><span className="overline"><Text section="invitation" field="label" /></span><h2><Text section="invitation" field="title" /></h2><p><Text section="invitation" field="body" /></p><Link className="button" href="/rendez-vous"><Text section="invitation" field="button" /></Link></section>
+    <section className="final-cta final-cta--botanical" data-cms-section="invitation"><BotanicalAccent placement="invitation" /><span className="overline"><Text section="invitation" field="label" /></span><h2><Text section="invitation" field="title" /></h2><p><Text section="invitation" field="body" /></p><Link className="button" href="/rendez-vous"><Text section="invitation" field="button" /></Link></section>
   </main></Shell>;
 }

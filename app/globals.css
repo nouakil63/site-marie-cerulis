@@ -3037,6 +3037,19 @@ label {
 .welcome-portrait-frame.frame-oval { border-radius: 50%; }
 .welcome-portrait-frame.frame-square { border-radius: 2px; }
 .welcome-portrait-frame.frame-soft { border-radius: 22px; }
+/* Small photographic accents sit outside the existing content flow. */
+.welcome-portrait-scene { position: relative; }
+.botanical-accent { display: block; position: absolute; pointer-events: none; user-select: none; }
+.botanical-accent > img { display: block; width: 100%; height: auto; }
+.botanical-accent--portrait { width: 130px; left: -48px; bottom: -24px; z-index: 1; transform: rotate(-17deg); filter: drop-shadow(0 5px 9px #102e3033); }
+.final-cta--botanical { position: relative; isolation: isolate; overflow: hidden; }
+.final-cta--botanical > :not(.botanical-accent) { position: relative; z-index: 1; }
+.botanical-accent--invitation { width: clamp(200px, 25vw, 350px); right: -40px; bottom: -72px; transform: rotate(-20deg); opacity: 0.6; }
+.cms-editing .botanical-accent { pointer-events: auto; }
+@media (max-width: 760px) {
+  .botanical-accent--portrait { width: 105px; left: -26px; bottom: -22px; }
+  .botanical-accent--invitation { width: 165px; right: -70px; bottom: -45px; opacity: 0.3; }
+}
 .about-page > img { border-radius: 22px; }
 .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cms-editing [data-cms-section], .cms-editing [data-cms-post] { cursor: pointer; scroll-margin-top: 110px; }

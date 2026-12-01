@@ -1,6 +1,7 @@
 import { Phone } from "lucide-react";
 import OceanBackground from "@/components/OceanBackground";
 import { Text, ContentImage, PortraitFrame } from "@/components/SiteEditor";
+import BotanicalAccent from "@/components/BotanicalAccent";
 export default function WelcomeSection() {
   return <section className="welcome" aria-labelledby="welcome-title">
     <OceanBackground />
@@ -13,7 +14,10 @@ export default function WelcomeSection() {
         </header>
         <aside className="welcome-profile" aria-label="Faire connaissance avec Marie" data-cms-section="portrait">
           <figure className="welcome-portrait">
-            <PortraitFrame><ContentImage section="portrait" width={1086} height={1448} fetchPriority="high" /></PortraitFrame>
+            <div className="welcome-portrait-scene">
+              <PortraitFrame><ContentImage section="portrait" width={1086} height={1448} fetchPriority="high" /></PortraitFrame>
+              <BotanicalAccent placement="portrait" />
+            </div>
             <figcaption><Text section="portrait" field="name" /><small><Text section="portrait" field="caption" /></small></figcaption>
           </figure>
           <p className="welcome-bio"><Text section="portrait" field="bio" /></p>
