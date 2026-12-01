@@ -17,7 +17,7 @@ export const CONTENT_SECTIONS: Record<string, ContentSection> = {
     button: field("Bouton", "Prendre rendez-vous"), phone: field("Indication sous le bouton", "Par téléphone, où que vous soyez."),
     frame: { ...field("Forme du cadre", "soft", "choice"), options: [{value:"soft",label:"Rectangle aux angles doux"},{value:"oval",label:"Ovale"},{value:"square",label:"Rectangle droit"}] },
   } },
-  botanical: { label: "Accueil · touches végétales", page: "/", fields: {
+  botanical: { label: "Touches végétales du site", page: "*", fields: {
     image: field("Feuillage décoratif · PNG ou WebP transparent conseillé", "/images/botanical-eucalyptus.webp", "image"),
     visibility: { ...field("Afficher les touches végétales", "shown", "choice"), options: [{ value: "shown", label: "Afficher" }, { value: "hidden", label: "Masquer" }] },
   } },

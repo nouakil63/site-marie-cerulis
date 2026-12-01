@@ -3,7 +3,7 @@
 import { ContentImage, useSiteContent } from "@/components/SiteEditor";
 import { contentValue } from "@/lib/site-content";
 
-export default function BotanicalAccent({ placement }: { placement: "portrait" | "invitation" }) {
+export default function BotanicalAccent({ placement }: { placement: "portrait" | "invitation" | "services" | "journal" | "about" | "intro-left" | "intro-right" }) {
   const content = useSiteContent();
   if (contentValue(content, "botanical", "visibility") === "hidden") return null;
 

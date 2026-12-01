@@ -49,7 +49,7 @@ Cliquer sur un article en mode édition ouvre son formulaire dans le journal de 
 
 ## Développement
 
-Les touches végétales de l’accueil sont ajoutées autour du portrait et dans l’invitation finale, sans déplacer le contenu existant. La section **Accueil · touches végétales** de l’éditeur permet de changer le feuillage ou de le masquer. L’image `public/images/botanical-eucalyptus.webp` est un visuel photographique généré pour ce site : branche d’eucalyptus vert sauge, feuillage aéré et fond transparent. Les autres photographies et la vidéo de mer sont conservées.
+Les touches végétales ponctuent l’accueil (portrait, accompagnements, journal et invitation finale), la photographie « À propos » et les introductions des pages Accompagnements et Journal, sans déplacer le contenu existant. La section **Touches végétales du site** de l’éditeur permet de changer le feuillage ou de le masquer sur toutes les pages. L’image `public/images/botanical-eucalyptus.webp` est un visuel photographique généré pour ce site : branche d’eucalyptus vert sauge, feuillage aéré et fond transparent. Les autres photographies et la vidéo de mer sont conservées.
 
 Node.js 24. Installation : `npm ci`. Copier `.env.example` vers `.env.local`, puis renseigner les variables du projet de test. Ne pas utiliser de données de clients réels.
 

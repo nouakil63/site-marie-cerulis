@@ -829,13 +829,19 @@ small {
   text-align: center;
   color: white;
   background: linear-gradient(90deg, #173f4866, transparent);
+  padding: 28px 20px;
 }
-.ocean-break span {
-  font-size: 14px;
+.ocean-break > div > span {
+  font-size: 16px;
   margin-bottom: 24px;
 }
 .ocean-break h2 {
-  font-size: 55px;
+  font-size: clamp(42px, 5vw, 68px);
+  line-height: 1.12;
+  max-width: 960px;
+  margin: 0;
+  text-wrap: balance;
+  text-shadow: 0 2px 20px #10313950;
 }
 .post-grid {
   display: grid;
@@ -1008,7 +1014,7 @@ small {
 .about-page h1 {
   font-size: 64px;
 }
-.about-page > img {
+.about-portrait > img {
   height: 640px;
   object-fit: cover;
   border-radius: 48% 48% 0 0;
@@ -2251,7 +2257,7 @@ label small {
   .about-page h1 {
     font-size: 49px;
   }
-  .about-page > img {
+  .about-portrait > img {
     height: 500px;
   }
   .about-page .lead {
@@ -2475,8 +2481,8 @@ label small {
   .ocean-break h2 {
     font-size: 42px;
   }
-  .ocean-break span {
-    font-size: 12px;
+  .ocean-break > div > span {
+    font-size: 14px;
   }
   .ocean-break > img {
     object-position: 60% center;
@@ -2574,12 +2580,12 @@ label small {
     grid-template-columns: 1fr;
     padding-top: 50px;
   }
-  .about-page > img {
+  .about-portrait {
     grid-row: 1;
-    height: 380px;
     max-width: 300px;
     margin: 0 auto;
   }
+  .about-portrait > img { height: 380px; }
   .about-page h1 {
     font-size: 49px;
   }
@@ -3045,12 +3051,27 @@ label {
 .final-cta--botanical { position: relative; isolation: isolate; overflow: hidden; }
 .final-cta--botanical > :not(.botanical-accent) { position: relative; z-index: 1; }
 .botanical-accent--invitation { width: clamp(200px, 25vw, 350px); right: -40px; bottom: -72px; transform: rotate(-20deg); opacity: 0.6; }
+.botanical-section { position: relative; isolation: isolate; overflow: hidden; }
+.botanical-section > .botanical-accent { z-index: -1; }
+.botanical-accent--services { width: 170px; left: -52px; bottom: -78px; transform: rotate(28deg); opacity: 0.38; }
+.botanical-accent--journal { width: 140px; right: -32px; top: -64px; transform: rotate(155deg); opacity: 0.45; }
+.about-portrait { position: relative; min-width: 0; }
+.botanical-accent--about { width: 155px; right: -24px; bottom: -24px; transform: scaleX(-1) rotate(-12deg); }
+.botanical-accent--intro-left, .botanical-accent--intro-right { width: clamp(160px, 18vw, 230px); bottom: -75px; opacity: 0.45; }
+.botanical-accent--intro-left { left: -60px; transform: rotate(20deg); }
+.botanical-accent--intro-right { right: -40px; transform: scaleX(-1) rotate(15deg); }
 .cms-editing .botanical-accent { pointer-events: auto; }
 @media (max-width: 760px) {
   .botanical-accent--portrait { width: 105px; left: -26px; bottom: -22px; }
   .botanical-accent--invitation { width: 165px; right: -70px; bottom: -45px; opacity: 0.3; }
+  .botanical-accent--services { width: 135px; left: -67px; bottom: -57px; opacity: 0.25; }
+  .botanical-accent--journal { width: 110px; right: -32px; top: -48px; opacity: 0.3; }
+  .botanical-accent--about { width: 110px; right: -15px; bottom: -22px; }
+  .botanical-accent--intro-left, .botanical-accent--intro-right { width: 135px; bottom: -65px; opacity: 0.25; }
+  .botanical-accent--intro-left { left: -70px; }
+  .botanical-accent--intro-right { right: -65px; }
 }
-.about-page > img { border-radius: 22px; }
+.about-portrait > img { border-radius: 22px; }
 .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cms-editing [data-cms-section], .cms-editing [data-cms-post] { cursor: pointer; scroll-margin-top: 110px; }
 .cms-editing [data-cms-section]:hover, .cms-editing [data-cms-post]:hover { outline: 2px dashed #7ebbbb; outline-offset: -3px; }
