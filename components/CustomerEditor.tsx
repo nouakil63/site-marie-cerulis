@@ -1,4 +1,5 @@
 "use client";
+import { birthDateToday } from "@/lib/birth-date";
 import { consultationMode, type Customer, type ServiceId } from "@/lib/model";
 
 export default function CustomerEditor({ customer, service, onSave, saving }: {
@@ -9,13 +10,13 @@ export default function CustomerEditor({ customer, service, onSave, saving }: {
     <form className="client-form" onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
-      onSave({ ...customer, ...Object.fromEntries(form), age: Number(form.get("age")) } as Customer);
+      onSave({ ...customer, ...Object.fromEntries(form), birthDate: String(form.get("birthDate")) } as Customer);
     }}>
       <div className="form-two">
         <label>Prénom<input name="firstName" required maxLength={80} defaultValue={customer.firstName} /></label>
         <label>Nom<input name="lastName" required maxLength={80} defaultValue={customer.lastName} /></label>
       </div>
-      <label>Âge (en années)<input name="age" type="number" required min={0} max={120} step={1} defaultValue={customer.age} /></label>
+      <label>Date de naissance<input name="birthDate" type="date" required max={birthDateToday()} autoComplete="bday" defaultValue={customer.birthDate || ""} /></label>
       <label>E-mail<input name="email" type="email" required maxLength={254} defaultValue={customer.email} /></label>
       <label>Téléphone avec indicatif {consultationMode(service).video ? "(facultatif)" : ""}<input name="phone" type="tel" required={!consultationMode(service).video} minLength={8} maxLength={35} autoComplete="tel" defaultValue={customer.phone || ""} /></label>
       <label>Adresse de facturation<input name="address" required minLength={3} maxLength={250} defaultValue={customer.address} /></label>

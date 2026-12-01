@@ -1,3 +1,4 @@
+import { isValidBirthDate } from "./birth-date";
 import { validImagePath } from "./site-content";
 import { headers } from "next/headers";
 import { getAuth } from "./auth";
@@ -121,7 +122,7 @@ export const settingsSchema = z.object({
 export const customerSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().min(1).max(80),
-  age: z.number().int().min(0).max(120),
+  birthDate: z.string().refine((value) => isValidBirthDate(value), "Indiquez une date de naissance valide, qui ne soit pas dans le futur."),
   email: z.string().trim().email().max(254),
   phone: z.union([z.literal(""), z.string().trim().min(8).max(35).regex(/^\+?[0-9 ()+.-]+$/).refine((value) => value.replace(/\D/g, "").length >= 8 && value.replace(/\D/g, "").length <= 15, "Indiquez un numéro de téléphone valide avec son indicatif.")]).default(""),
   address: z.string().trim().min(3).max(250),

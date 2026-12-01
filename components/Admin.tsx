@@ -43,6 +43,7 @@ import { authClient } from "@/lib/auth-client";
 import ServiceSettings from "@/components/ServiceSettings";
 import ExceptionForm from "@/components/ExceptionForm";
 import CustomerEditor from "@/components/CustomerEditor";
+import { birthDateToday, formatBirthDate } from "@/lib/birth-date";
 import { PhotoPicker } from "@/components/SiteEditor";
 import { postImage, type SiteContent } from "@/lib/site-content";
 const days = [
@@ -1000,7 +1001,7 @@ export default function Admin() {
             </p>
             <p><strong>Téléphone :</strong> {edit.customer.phone ? <a className="text-link" href={`tel:${edit.customer.phone.replace(/[^+0-9]/g, "")}`}>{edit.customer.phone}</a> : "À renseigner"}</p>
             <p>{consultationMode(edit.service).detail}</p>
-            <p><strong>Âge :</strong> {edit.customer.age === undefined ? "Non renseigné" : `${edit.customer.age} ans`}</p>
+            <p><strong>Date de naissance :</strong> {formatBirthDate(edit.customer.birthDate)}</p>
             {consultationMode(edit.service).video && edit.meetingUrl && <p><a className="text-link" href={edit.meetingUrl} target="_blank" rel="noreferrer">Rejoindre la visioconférence</a></p>}
             {["confirmed", "manual"].includes(edit.status) && <CustomerEditor customer={edit.customer} service={edit.service} saving={saving} onSave={async (customer) => {
               if (await mutate(`/api/admin/booking/${edit.id}`, { action: "customer", customer, revision: edit.revision }, "PATCH")) setEdit(null);
@@ -1143,7 +1144,7 @@ export default function Admin() {
               const f = new FormData(e.currentTarget);
               const customer = {
                 firstName: String(f.get("firstName")),
-                age: Number(f.get("age")),
+                birthDate: String(f.get("birthDate")),
                 lastName: String(f.get("lastName")),
                 email: String(f.get("email")),
                 phone: String(f.get("phone")),
@@ -1217,7 +1218,7 @@ export default function Admin() {
               E-mail
               <input name="email" type="email" required />
             </label>
-            <label>Âge (en années)<input name="age" type="number" required min={0} max={120} step={1} /></label>
+            <label>Date de naissance<input name="birthDate" type="date" required max={birthDateToday()} autoComplete="bday" /></label>
             <label>Téléphone avec indicatif {consultationMode(manualService).video ? "(facultatif)" : ""}<input name="phone" type="tel" required={!consultationMode(manualService).video} minLength={8} maxLength={35} placeholder="+33 6 12 34 56 78" /></label>
             <label>
               Adresse de facturation

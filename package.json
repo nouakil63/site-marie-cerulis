@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "test": "node --test tests/scheduling.test.mjs tests/meeting.test.mjs",
+    "test": "node --test tests/scheduling.test.mjs tests/meeting.test.mjs tests/birth-date.test.mjs",
     "test:integration": "node --test tests/api.test.mjs",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node --env-file=.env.local scripts/migrate-postgres.mjs"

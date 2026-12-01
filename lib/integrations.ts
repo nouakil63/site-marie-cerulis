@@ -1,3 +1,4 @@
+import { formatBirthDate } from "./birth-date";
 import { syncMeeting } from "./meeting";
 import { getSiteContent } from "./content-server";
 import {
@@ -126,7 +127,7 @@ export async function deliverBooking(id: string) {
           : changed
             ? "Rendez-vous déplacé"
             : "Nouveau rendez-vous",
-        `${booking.customer.firstName} ${booking.customer.lastName}\n${booking.customer.email}\nÂge : ${booking.customer.age === undefined ? "Non renseigné" : `${booking.customer.age} ans`}\nTéléphone : ${booking.customer.phone}\n${service.name} — ${durationText((booking.end - booking.start) / 60000)}\n${formatDate(booking.start)} à ${formatTime(booking.start)} (Paris).\nMontant : ${(booking.amount / 100).toLocaleString("fr-FR")} € — ${booking.payment === "paid" ? "Payé" : "Voir le statut dans votre espace"}\nAdresse de facturation : ${booking.customer.address}, ${booking.customer.postalCode} ${booking.customer.city}, ${booking.customer.country}\nMotif : ${booking.customer.reason}\n${cancelled ? "Rendez-vous annulé." : details}\nRetrouvez ce rendez-vous dans votre espace d’administration.`,
+        `${booking.customer.firstName} ${booking.customer.lastName}\n${booking.customer.email}\nDate de naissance : ${formatBirthDate(booking.customer.birthDate)}\nTéléphone : ${booking.customer.phone}\n${service.name} — ${durationText((booking.end - booking.start) / 60000)}\n${formatDate(booking.start)} à ${formatTime(booking.start)} (Paris).\nMontant : ${(booking.amount / 100).toLocaleString("fr-FR")} € — ${booking.payment === "paid" ? "Payé" : "Voir le statut dans votre espace"}\nAdresse de facturation : ${booking.customer.address}, ${booking.customer.postalCode} ${booking.customer.city}, ${booking.customer.country}\nMotif : ${booking.customer.reason}\n${cancelled ? "Rendez-vous annulé." : details}\nRetrouvez ce rendez-vous dans votre espace d’administration.`,
         `${id}-${booking.revision}-admin`,
       );
       await database()

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { birthDateToday, formatBirthDate } from "@/lib/birth-date";
 import { useEffect, useState } from "react";
 import { Text, ContentImage } from "@/components/SiteEditor";
 import {
@@ -389,7 +390,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                 const data = new FormData(e.currentTarget);
                 setCustomer({
                   ...Object.fromEntries(data),
-                  age: Number(data.get("age")),
+                  birthDate: String(data.get("birthDate")),
                   consent: true,
                   timezone,
                 } as Customer);
@@ -429,7 +430,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                   defaultValue={customer?.email}
                 />
               </label>
-              <label>Âge (en années)<input name="age" type="number" required min={0} max={120} step={1} inputMode="numeric" defaultValue={customer?.age} /></label>
+              <label>Date de naissance<input name="birthDate" type="date" required max={birthDateToday()} autoComplete="bday" defaultValue={customer?.birthDate} /></label>
               <label>
                 Téléphone avec indicatif du pays {mode.video ? "(facultatif)" : ""}
                 <input name="phone" type="tel" required={!mode.video} minLength={8} maxLength={35} autoComplete="tel" placeholder="Ex. +33 6 12 34 56 78" defaultValue={customer?.phone} />
@@ -537,7 +538,7 @@ export default function BookingFlow({ initialServices, horizonDays }: { initialS
                   {customer.firstName} {customer.lastName}
                 </strong>
                 <br />
-                {customer.age} ans<br />{customer.email}<br />{customer.phone}
+                Date de naissance : {formatBirthDate(customer.birthDate)}<br />{customer.email}<br />{customer.phone}
               </p>
               <p>
                 {customer.address}

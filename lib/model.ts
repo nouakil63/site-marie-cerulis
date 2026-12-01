@@ -106,7 +106,7 @@ export type Customer = {
   firstName: string;
   lastName: string;
   email: string;
-  age?: number;
+  birthDate?: string;
   phone: string;
   address: string;
   postalCode: string;

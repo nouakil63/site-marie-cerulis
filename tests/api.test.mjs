@@ -19,7 +19,7 @@ const cookie = login.headers
   .join("; ");
 const customer = {
   firstName: "Test",
-  age: 42,
+  birthDate: "1984-05-17",
   lastName: "Automatique",
   email: "verification@example.com",
   phone: "+33 6 00 00 00 00",
@@ -258,19 +258,21 @@ await test("tariffs persist, quotes are checked and existing appointments retain
     booking = await moved.json();
     assert.equal(booking.amount, 10550);
     assert.equal(booking.end - booking.start, 90 * 60000);
-    const edited = await api(`/api/admin/booking/${booking.id}`, {action: "customer", customer: {...customer, firstName: "=2+2", age: 43, city: "Lyon"}, revision: booking.revision}, "PATCH");
+    const edited = await api(`/api/admin/booking/${booking.id}`, {action: "customer", customer: {...customer, firstName: "=2+2", birthDate: "1983-05-17", city: "Lyon"}, revision: booking.revision}, "PATCH");
     assert.equal(edited.status, 200);
     booking = await edited.json();
     assert.equal(booking.customer.city, "Lyon");
+    assert.equal(booking.customer.birthDate, "1983-05-17");
     const csv = await api("/api/admin/export?format=csv", undefined, "GET");
     assert.equal(csv.status, 200);
     assert.match(csv.headers.get("Content-Disposition"), /attachment/);
     const csvText = await csv.text();
     assert(csvText.includes("'=" + "2+2"));
-    assert(csvText.includes("Âge"));
-    assert(csvText.includes('"43"'));
+    assert(csvText.includes("Date de naissance"));
+    assert(csvText.includes('"17/05/1983"'));
     const backup = await (await api("/api/admin/export", undefined, "GET")).json();
     assert.equal(backup.bookings.find(b => b.id === booking.id).customer.city, "Lyon");
+    assert.equal(backup.bookings.find(b => b.id === booking.id).customer.birthDate, "1983-05-17");
     assert.equal((await api("/api/admin/export", undefined, "GET", false)).status, 403);
   } finally {
     if (booking) await api(`/api/admin/booking/${booking.id}`, {action: "cancel", revision: booking.revision}, "PATCH");
@@ -393,16 +395,16 @@ await test("preview checkout stores a real test appointment without payment or d
   assert.equal(booking.meetingUrl,null);
   assert.equal((await api(`/api/admin/booking/${booking.id}`,{action:"cancel",revision:booking.revision},"PATCH")).status,200);
 });
-await test("age is validated and video appointments accept no phone number", async () => {
+await test("birth date is validated and video appointments accept no phone number", async () => {
   const available = await (await api(`/api/availability?date=${date}&service=naturopathie`,undefined,"GET")).json();
-  for (const age of [undefined, -1, 121, 42.5, "42"]) {
-    assert.equal((await api("/api/admin/booking", {service:"naturopathie",start:available.slots[0],customer:{...customer,age},expectedAmount:6500,expectedDuration:120})).status,400);
+  for (const birthDate of [undefined, "", 42, "17/05/1984", "1984-13-01", "1984-02-30", "1900-02-29", "2100-01-01"]) {
+    assert.equal((await api("/api/admin/booking", {service:"naturopathie",start:available.slots[0],customer:{...customer,birthDate},expectedAmount:6500,expectedDuration:120})).status,400);
   }
-  const response = await api("/api/booking", {service:"naturopathie",start:available.slots[0],customer:{...customer,age:0,phone:""},expectedAmount:6500,expectedDuration:120});
+  const response = await api("/api/booking", {service:"naturopathie",start:available.slots[0],customer:{...customer,birthDate:"2000-02-29",phone:""},expectedAmount:6500,expectedDuration:120});
   assert.equal(response.status,201);
   const {id} = await response.json();
   const saved = (await pool.query('SELECT customer FROM bookings WHERE id=$1',[id])).rows[0];
-  assert.equal(JSON.parse(saved.customer).age,0);
+  assert.equal(JSON.parse(saved.customer).birthDate,"2000-02-29");
   assert.equal(JSON.parse(saved.customer).phone,"");
   assert.equal((await api(`/api/admin/booking/${id}`,{action:"cancel",revision:0},"PATCH")).status,200);
 });
@@ -417,7 +419,7 @@ await test("every consultation reserves two hours; only energetic treatments req
     const rows = await pool.query('SELECT start,"end",customer FROM bookings WHERE id=$1',[id]);
     assert.equal(rows.rows[0].end-rows.rows[0].start,120*60000);
     assert.equal(JSON.parse(rows.rows[0].customer).phone,customer.phone);
-    assert.equal(JSON.parse(rows.rows[0].customer).age,42);
+    assert.equal(JSON.parse(rows.rows[0].customer).birthDate,"1984-05-17");
     assert.equal((await pool.query("SELECT 1 FROM slot_locks WHERE booking_id=$1",[id])).rowCount,8);
     const taken = await (await api(`/api/availability?date=${date}&service=${service.id}`,undefined,"GET")).json();
     assert(!taken.slots.includes(available.slots[0]+105*60000));
